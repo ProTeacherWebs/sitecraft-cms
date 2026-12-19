@@ -4,6 +4,14 @@ export type TemplateId = "news" | "shop" | "business" | "corporate";
 export type StudioSection = "editor" | "cms" | "media" | "export";
 export type LeftTab = "blocks" | "chrome" | "structure";
 export type InspectorTab = "content" | "design";
+export type SpacingHighlight =
+  | "paddingTop"
+  | "paddingBottom"
+  | "paddingX"
+  | "marginTop"
+  | "marginBottom"
+  | "all"
+  | null;
 
 export type BlockCategory =
   | "hero"

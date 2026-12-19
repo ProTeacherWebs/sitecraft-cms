@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { STUDIO_COPY } from "@/lib/studio-i18n";
+import { resolveBlockDesign } from "@/lib/templates";
 import type {
   BlockInstance,
   BlockType,
@@ -10,6 +11,7 @@ import type {
   CmsItem,
   Locale,
   SiteBrand,
+  SpacingHighlight,
 } from "@/types/sitecraft";
 import { CanvasRuler } from "@/components/studio/CanvasRuler";
 import { BlockRenderer } from "@/components/studio/BlockRenderer";
@@ -32,6 +34,7 @@ interface CanvasViewportProps {
   items: CmsItem[];
   selectedBlockId: string | null;
   flashedBlockId: string | null;
+  spacingHighlight: SpacingHighlight;
   onSelectBlock: (id: string) => void;
   onFieldChange: (blockId: string, field: string, value: string) => void;
   onMoveBlock: (blockId: string, direction: "up" | "down") => void;
@@ -57,6 +60,7 @@ export function CanvasViewport({
   items,
   selectedBlockId,
   flashedBlockId,
+  spacingHighlight,
   onSelectBlock,
   onFieldChange,
   onMoveBlock,
@@ -137,9 +141,28 @@ export function CanvasViewport({
               {blocks.map((block, index) => {
                 const isSelected = block.id === selectedBlockId;
                 const isFlashed = block.id === flashedBlockId;
-                const hasResponsive =
-                  Boolean(block.design.responsive?.tablet && Object.keys(block.design.responsive.tablet).length) ||
-                  Boolean(block.design.responsive?.mobile && Object.keys(block.design.responsive.mobile).length);
+                const hasTablet = Boolean(
+                  block.design.responsive?.tablet &&
+                    Object.keys(block.design.responsive.tablet).length,
+                );
+                const hasMobile = Boolean(
+                  block.design.responsive?.mobile &&
+                    Object.keys(block.design.responsive.mobile).length,
+                );
+                const resolved =
+                  isSelected && spacingHighlight
+                    ? resolveBlockDesign(block.design, breakpoint)
+                    : null;
+                const showPT =
+                  resolved && (spacingHighlight === "paddingTop" || spacingHighlight === "all");
+                const showPB =
+                  resolved && (spacingHighlight === "paddingBottom" || spacingHighlight === "all");
+                const showPX =
+                  resolved && (spacingHighlight === "paddingX" || spacingHighlight === "all");
+                const showMT =
+                  resolved && (spacingHighlight === "marginTop" || spacingHighlight === "all");
+                const showMB =
+                  resolved && (spacingHighlight === "marginBottom" || spacingHighlight === "all");
 
                 return (
                   <div
@@ -217,9 +240,14 @@ export function CanvasViewport({
                         <span className="text-[11px] font-bold px-1.5 border-r border-[#3f3c37] max-w-[140px] truncate">
                           {block.label[locale] || block.label.ru}
                         </span>
-                        {hasResponsive && (
-                          <span className="px-1.5 text-[9px] font-mono bg-[#2e2b28] text-[#d95d39] rounded-[2px] ml-0.5">
-                            MD/SM
+                        {hasTablet && (
+                          <span className="px-1 text-[9px] font-mono bg-[#2e2b28] text-[#d98a2b] rounded-[2px] ml-0.5">
+                            MD
+                          </span>
+                        )}
+                        {hasMobile && (
+                          <span className="px-1 text-[9px] font-mono bg-[#2e2b28] text-[#d95d39] rounded-[2px] ml-0.5">
+                            SM
                           </span>
                         )}
                         <button
@@ -289,6 +317,118 @@ export function CanvasViewport({
                       onFieldChange={(field, value) => onFieldChange(block.id, field, value)}
                       onEditingChange={setInlineEditing}
                     />
+
+                    {/* Живая подсветка padding / margin при настройке ползунков */}
+                    {resolved && (
+                      <div
+                        data-testid="spacing-overlay"
+                        aria-hidden="true"
+                        className="absolute inset-0 pointer-events-none z-20"
+                      >
+                        {showMT && resolved.marginTop > 0 && (
+                          <div
+                            className="w-full border-b border-dashed border-[#d98a2b] flex items-center justify-center"
+                            style={{
+                              position: "absolute",
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              height: `${resolved.marginTop}px`,
+                              backgroundColor: "rgba(217, 138, 43, 0.24)",
+                            }}
+                          >
+                            <span className="font-mono text-[10px] font-semibold bg-[#1c1b19] text-[#f5d08c] px-1.5 py-0.5 rounded-[2px]">
+                              MT {resolved.marginTop}px
+                            </span>
+                          </div>
+                        )}
+                        {showMB && resolved.marginBottom > 0 && (
+                          <div
+                            className="w-full border-t border-dashed border-[#d98a2b] flex items-center justify-center"
+                            style={{
+                              position: "absolute",
+                              bottom: 0,
+                              left: 0,
+                              right: 0,
+                              height: `${resolved.marginBottom}px`,
+                              backgroundColor: "rgba(217, 138, 43, 0.24)",
+                            }}
+                          >
+                            <span className="font-mono text-[10px] font-semibold bg-[#1c1b19] text-[#f5d08c] px-1.5 py-0.5 rounded-[2px]">
+                              MB {resolved.marginBottom}px
+                            </span>
+                          </div>
+                        )}
+                        {showPT && (
+                          <div
+                            className="border-b border-[#d95d39] flex items-center justify-center"
+                            style={{
+                              position: "absolute",
+                              top: `${resolved.marginTop}px`,
+                              left: 0,
+                              right: 0,
+                              height: `${Math.max(resolved.paddingTop, 2)}px`,
+                              backgroundColor: "rgba(217, 93, 57, 0.24)",
+                            }}
+                          >
+                            <span className="font-mono text-[10px] font-semibold bg-[#d95d39] text-[#fffdfb] px-1.5 py-0.5 rounded-[2px]">
+                              PT {resolved.paddingTop}px
+                            </span>
+                          </div>
+                        )}
+                        {showPB && (
+                          <div
+                            className="border-t border-[#d95d39] flex items-center justify-center"
+                            style={{
+                              position: "absolute",
+                              bottom: `${resolved.marginBottom}px`,
+                              left: 0,
+                              right: 0,
+                              height: `${Math.max(resolved.paddingBottom, 2)}px`,
+                              backgroundColor: "rgba(217, 93, 57, 0.24)",
+                            }}
+                          >
+                            <span className="font-mono text-[10px] font-semibold bg-[#d95d39] text-[#fffdfb] px-1.5 py-0.5 rounded-[2px]">
+                              PB {resolved.paddingBottom}px
+                            </span>
+                          </div>
+                        )}
+                        {showPX && (
+                          <>
+                            <div
+                              className="border-r border-[#d95d39] flex items-center justify-center"
+                              style={{
+                                position: "absolute",
+                                top: `${resolved.marginTop}px`,
+                                bottom: `${resolved.marginBottom}px`,
+                                left: 0,
+                                width: `${Math.max(resolved.paddingX, 2)}px`,
+                                backgroundColor: "rgba(217, 93, 57, 0.22)",
+                              }}
+                            >
+                              <span className="font-mono text-[10px] font-semibold bg-[#d95d39] text-[#fffdfb] px-1 py-0.5 rounded-[2px]">
+                                {resolved.paddingX}
+                              </span>
+                            </div>
+                            <div
+                              className="border-l border-[#d95d39] flex items-center justify-center"
+                              style={{
+                                position: "absolute",
+                                top: `${resolved.marginTop}px`,
+                                bottom: `${resolved.marginBottom}px`,
+                                right: 0,
+                                width: `${Math.max(resolved.paddingX, 2)}px`,
+                                backgroundColor: "rgba(217, 93, 57, 0.22)",
+                              }}
+                            >
+                              <span className="font-mono text-[10px] font-semibold bg-[#d95d39] text-[#fffdfb] px-1 py-0.5 rounded-[2px]">
+                                {resolved.paddingX}
+                              </span>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    )}
 
                     {/* Нижняя линия вставки DnD */}
                     {index === blocks.length - 1 && dropSlot === blocks.length && (

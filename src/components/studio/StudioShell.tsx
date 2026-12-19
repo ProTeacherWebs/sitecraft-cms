@@ -19,6 +19,7 @@ import type {
   LeftTab,
   Locale,
   SiteProject,
+  SpacingHighlight,
   StudioSection,
   TemplateId,
 } from "@/types/sitecraft";
@@ -60,6 +61,7 @@ export function StudioShell() {
     initialBundle.project.pages[0].blocks[0]?.id ?? null,
   );
   const [flashedBlockId, setFlashedBlockId] = useState<string | null>(null);
+  const [spacingHighlight, setSpacingHighlight] = useState<SpacingHighlight>(null);
   const flashTimerRef = useRef<number | null>(null);
 
   const project = history.present;
@@ -291,6 +293,40 @@ export function StudioShell() {
     });
   };
 
+  const handleDesignBatchChange = (patch: Partial<BlockDesignBase>) => {
+    if (!selectedBlockId) return;
+    commitProject((draft) => {
+      const page = draft.pages.find((p) => p.id === activePage.id);
+      const blk = page?.blocks.find((b) => b.id === selectedBlockId);
+      if (!blk) return draft;
+      if (breakpoint === "desktop") {
+        Object.assign(blk.design, patch);
+      } else {
+        blk.design.responsive = blk.design.responsive ?? {};
+        blk.design.responsive[breakpoint] = {
+          ...(blk.design.responsive[breakpoint] ?? {}),
+          ...patch,
+        };
+      }
+      return draft;
+    });
+  };
+
+  const handleClearDesignOverride = (key: keyof BlockDesignBase) => {
+    if (!selectedBlockId || breakpoint === "desktop") return;
+    commitProject((draft) => {
+      const page = draft.pages.find((p) => p.id === activePage.id);
+      const blk = page?.blocks.find((b) => b.id === selectedBlockId);
+      const bpMap = blk?.design.responsive?.[breakpoint];
+      if (!blk || !bpMap) return draft;
+      delete bpMap[key];
+      if (Object.keys(bpMap).length === 0 && blk.design.responsive) {
+        delete blk.design.responsive[breakpoint];
+      }
+      return draft;
+    }, selectedBlockId);
+  };
+
   const handleResetDesign = () => {
     if (!selectedBlockId) return;
     commitProject((draft) => {
@@ -378,6 +414,7 @@ export function StudioShell() {
               items={items}
               selectedBlockId={selectedBlockId}
               flashedBlockId={flashedBlockId}
+              spacingHighlight={spacingHighlight}
               onSelectBlock={setSelectedBlockId}
               onFieldChange={handleFieldChange}
               onMoveBlock={handleMoveBlock}
@@ -394,13 +431,17 @@ export function StudioShell() {
               onBreakpointChange={setBreakpoint}
               activeTab={inspectorTab}
               onTabChange={setInspectorTab}
+              brand={project.brand}
               block={selectedBlock}
               onFieldChange={(field, value) => {
                 if (selectedBlockId) handleFieldChange(selectedBlockId, field, value);
               }}
               onMediaChange={handleMediaChange}
               onDesignChange={handleDesignChange}
+              onDesignBatchChange={handleDesignBatchChange}
+              onClearDesignOverride={handleClearDesignOverride}
               onResetDesign={handleResetDesign}
+              onSpacingHighlightChange={setSpacingHighlight}
             />
           </>
         ) : (

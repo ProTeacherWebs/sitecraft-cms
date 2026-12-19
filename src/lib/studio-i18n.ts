@@ -38,8 +38,31 @@ export const STUDIO_COPY: Record<
       editingBreakpoint: string;
       overrideCount: string;
       resetDesign: string;
+      resetBreakpoint: string;
+      clearOverrideHint: string;
       mediaUrl: string;
       mediaBuiltin: string;
+      clearImage: string;
+      brandPalette: string;
+      gradientEnable: string;
+      gradientFrom: string;
+      gradientTo: string;
+      gradientAngle: string;
+      backgroundImage: string;
+      backgroundOverlay: string;
+      spacingPresets: {
+        label: string;
+        compact: string;
+        standard: string;
+        spacious: string;
+        zero: string;
+      };
+      alignOptions: { left: string; center: string; right: string };
+      vAlignOptions: { start: string; center: string; end: string };
+      layoutOptions: { "text-left": string; "media-left": string; stacked: string };
+      themeOptions: { light: string; muted: string; dark: string; brand: string; custom: string };
+      shadowOptions: { none: string; sm: string; md: string; lg: string; xl: string };
+      fontOptions: { auto: string; sans: string; serif: string; mono: string };
       accordions: {
         layout: string;
         spacing: string;
@@ -65,6 +88,7 @@ export const STUDIO_COPY: Record<
         cardRadius: string;
         buttonRadius: string;
         borderWidth: string;
+        borderColor: string;
         shadow: string;
         opacity: string;
         surfaceTheme: string;
@@ -165,8 +189,31 @@ export const STUDIO_COPY: Record<
       editingBreakpoint: "Режим правок",
       overrideCount: "Переопределений",
       resetDesign: "Сбросить стили",
+      resetBreakpoint: "Сбросить правки экрана",
+      clearOverrideHint: "Нажмите, чтобы сбросить переопределение",
       mediaUrl: "URL изображения",
       mediaBuiltin: "Встроенная графика",
+      clearImage: "Убрать фото",
+      brandPalette: "Палитра бренда",
+      gradientEnable: "Градиентный фон",
+      gradientFrom: "Цвет 1",
+      gradientTo: "Цвет 2",
+      gradientAngle: "Угол градиента",
+      backgroundImage: "Фоновое изображение",
+      backgroundOverlay: "Затемнение фона",
+      spacingPresets: {
+        label: "Быстрые пресеты",
+        compact: "Компакт",
+        standard: "Стандарт",
+        spacious: "Просторно",
+        zero: "0 px",
+      },
+      alignOptions: { left: "Слева", center: "Центр", right: "Справа" },
+      vAlignOptions: { start: "Верх", center: "Центр", end: "Низ" },
+      layoutOptions: { "text-left": "Текст слева", "media-left": "Медиа слева", stacked: "Столбцом" },
+      themeOptions: { light: "Светлая", muted: "Мягкая", dark: "Тёмная", brand: "Бренд", custom: "Своя" },
+      shadowOptions: { none: "Нет", sm: "S", md: "M", lg: "L", xl: "XL" },
+      fontOptions: { auto: "Авто", sans: "Sans", serif: "Serif", mono: "Mono" },
       accordions: {
         layout: "Макет и размеры",
         spacing: "Отступы",
@@ -192,6 +239,7 @@ export const STUDIO_COPY: Record<
         cardRadius: "Скругление карточек",
         buttonRadius: "Скругление кнопок",
         borderWidth: "Толщина рамки",
+        borderColor: "Цвет рамки",
         shadow: "Тень",
         opacity: "Прозрачность",
         surfaceTheme: "Тема секции",
@@ -294,8 +342,31 @@ export const STUDIO_COPY: Record<
       editingBreakpoint: "Tahrir rejimi",
       overrideCount: "O'zgarishlar",
       resetDesign: "Stilni tiklash",
+      resetBreakpoint: "Ekran o'zgarishlarini tiklash",
+      clearOverrideHint: "O'zgarishni bekor qilish uchun bosing",
       mediaUrl: "Rasm URL manzili",
       mediaBuiltin: "Ichki grafika",
+      clearImage: "Rasmni olib tashlash",
+      brandPalette: "Brend palitrasi",
+      gradientEnable: "Gradient fon",
+      gradientFrom: "Rang 1",
+      gradientTo: "Rang 2",
+      gradientAngle: "Gradient burchagi",
+      backgroundImage: "Fon rasmi",
+      backgroundOverlay: "Fon qoraytirilishi",
+      spacingPresets: {
+        label: "Tezkor shablonlar",
+        compact: "Ixcham",
+        standard: "Standart",
+        spacious: "Keng",
+        zero: "0 px",
+      },
+      alignOptions: { left: "Chap", center: "Markaz", right: "O'ng" },
+      vAlignOptions: { start: "Yuqori", center: "Markaz", end: "Pastki" },
+      layoutOptions: { "text-left": "Matn chapda", "media-left": "Media chapda", stacked: "Ustun" },
+      themeOptions: { light: "Yorug'", muted: "Yumshoq", dark: "To'q", brand: "Brend", custom: "Maxsus" },
+      shadowOptions: { none: "Yo'q", sm: "S", md: "M", lg: "L", xl: "XL" },
+      fontOptions: { auto: "Avto", sans: "Sans", serif: "Serif", mono: "Mono" },
       accordions: {
         layout: "Maket va o'lchamlar",
         spacing: "Oraliqlar",
@@ -321,6 +392,7 @@ export const STUDIO_COPY: Record<
         cardRadius: "Kartochka radiusi",
         buttonRadius: "Tugma radiusi",
         borderWidth: "Hoshiya qalinligi",
+        borderColor: "Hoshiya rangi",
         shadow: "Soya",
         opacity: "Shaffoflik",
         surfaceTheme: "Bo'lim mavzusi",

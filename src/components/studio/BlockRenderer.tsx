@@ -152,7 +152,7 @@ export function BlockRenderer({
   const isDarkSurface = d.surfaceTheme === "dark";
 
   return (
-    <section style={sectionStyle} data-block-type={block.type}>
+    <section style={sectionStyle} data-block-id={block.id} data-block-type={block.type}>
       {d.backgroundImage && (
         <>
           <img
@@ -163,13 +163,13 @@ export function BlockRenderer({
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 pointer-events-none"
-            style={{ backgroundColor: `rgba(14, 13, 12, ${d.backgroundOverlay})`, zIndex: 1 }}
+            className="sc-bg-overlay absolute inset-0 pointer-events-none"
+            style={{ backgroundColor: "#0e0d0c", opacity: d.backgroundOverlay, zIndex: 1 }}
           />
         </>
       )}
 
-      <div style={containerStyle}>
+      <div className="sc-container" style={containerStyle}>
         {block.type === "hero" && (
           <div
             className="grid items-center"
@@ -204,6 +204,7 @@ export function BlockRenderer({
                 isBlockSelected={isSelected}
                 onEditingChange={onEditingChange}
                 multiline
+                className="sc-heading"
                 style={headingStyle}
               />
               <InlineEditableText
@@ -217,7 +218,7 @@ export function BlockRenderer({
                 style={{ opacity: 0.82 }}
               />
               <div className="flex flex-wrap gap-3 pt-2" style={{ justifyContent: alignItems }}>
-                <span style={buttonStyle}>{text("ctaLabel")}</span>
+                <span className="sc-btn" style={buttonStyle}>{text("ctaLabel")}</span>
                 {text("ctaSecondary") && <span style={outlineButtonStyle}>{text("ctaSecondary")}</span>}
               </div>
             </div>
@@ -300,6 +301,7 @@ export function BlockRenderer({
                 isBlockSelected={isSelected}
                 onEditingChange={onEditingChange}
                 multiline
+                className="sc-heading"
                 style={headingStyle}
               />
               <InlineEditableText
@@ -313,7 +315,7 @@ export function BlockRenderer({
               />
               {text("ctaLabel") && (
                 <div className="pt-1">
-                  <span style={buttonStyle}>{text("ctaLabel")}</span>
+                  <span className="sc-btn" style={buttonStyle}>{text("ctaLabel")}</span>
                 </div>
               )}
             </div>
@@ -338,7 +340,7 @@ export function BlockRenderer({
               />
             </div>
             <div
-              className="grid"
+              className="sc-grid grid"
               style={{
                 gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
                 gap: `${d.gap}px`,
@@ -351,7 +353,7 @@ export function BlockRenderer({
                 return (
                   <article
                     key={idx}
-                    className="p-5 flex flex-col gap-2"
+                    className="sc-card p-5 flex flex-col gap-2"
                     style={{
                       ...cardStyle,
                       backgroundColor: isDarkSurface ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.7)",
@@ -572,7 +574,7 @@ export function BlockRenderer({
             </div>
 
             <div
-              className="grid"
+              className="sc-grid grid"
               style={{
                 gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
                 gap: `${d.gap}px`,
@@ -583,7 +585,7 @@ export function BlockRenderer({
                 return (
                   <article
                     key={item.id}
-                    className="overflow-hidden flex flex-col"
+                    className="sc-card overflow-hidden flex flex-col"
                     style={{
                       ...cardStyle,
                       backgroundColor: isDarkSurface ? "rgba(255,255,255,0.04)" : "#ffffff",

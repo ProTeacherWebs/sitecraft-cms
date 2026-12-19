@@ -1,0 +1,406 @@
+import type { Locale, TemplateId } from "@/types/sitecraft";
+
+export const STUDIO_COPY: Record<
+  Locale,
+  {
+    appName: string;
+    templateLabel: string;
+    templates: Record<TemplateId, string>;
+    pages: string;
+    addPage: string;
+    newPagePrompt: string;
+    newPageDefault: string;
+    exportZip: string;
+    undo: string;
+    redo: string;
+    breakpoints: { desktop: string; tablet: string; mobile: string };
+    rail: { editor: string; cms: string; media: string; export: string };
+    leftTabs: { blocks: string; chrome: string; structure: string };
+    inspectorTabs: { content: string; design: string };
+    addBlockHint: string;
+    emptyCanvas: string;
+    emptyChromeTitle: string;
+    emptyChromeDesc: string;
+    emptyChromeEndpoint: string;
+    hiddenBadge: string;
+    blockActions: {
+      drag: string;
+      up: string;
+      down: string;
+      duplicate: string;
+      hide: string;
+      show: string;
+      delete: string;
+    };
+    inspector: {
+      noSelection: string;
+      noSelectionHint: string;
+      editingBreakpoint: string;
+      overrideCount: string;
+      resetDesign: string;
+      mediaUrl: string;
+      mediaBuiltin: string;
+      accordions: {
+        layout: string;
+        spacing: string;
+        surface: string;
+        colors: string;
+        typography: string;
+      };
+      fields: {
+        blockWidthPct: string;
+        containerMaxWidth: string;
+        minHeight: string;
+        horizontalAlign: string;
+        verticalAlign: string;
+        layoutMode: string;
+        columns: string;
+        gap: string;
+        paddingTop: string;
+        paddingBottom: string;
+        paddingX: string;
+        marginTop: string;
+        marginBottom: string;
+        blockRadius: string;
+        cardRadius: string;
+        buttonRadius: string;
+        borderWidth: string;
+        shadow: string;
+        opacity: string;
+        surfaceTheme: string;
+        backgroundColor: string;
+        textColor: string;
+        accentColor: string;
+        headingFont: string;
+        headingSize: string;
+        bodySize: string;
+        headingWeight: string;
+        lineHeight: string;
+        letterSpacing: string;
+      };
+    };
+    cmsPreview: {
+      titleArticles: string;
+      titleProducts: string;
+      subtitle: string;
+      colTitle: string;
+      colCategory: string;
+      colPrice: string;
+      colDate: string;
+      colStatus: string;
+      allCategories: string;
+      empty: string;
+    };
+    mediaPreview: {
+      title: string;
+      subtitle: string;
+    };
+    exportPreview: {
+      title: string;
+      subtitle: string;
+      pagesCount: string;
+      blocksCount: string;
+      itemsCount: string;
+      localeReady: string;
+      localeMissing: string;
+      fileListTitle: string;
+    };
+  }
+> = {
+  ru: {
+    appName: "SiteCraft",
+    templateLabel: "Шаблон",
+    templates: {
+      news: "Ташкентский Вестник (Новости)",
+      shop: "Rishton Craft (Магазин UZS)",
+      business: "SilkWay Logistics (Бизнес)",
+      corporate: "Chorsu Arch (Бюро услуг)",
+    },
+    pages: "Страницы",
+    addPage: "Добавить страницу",
+    newPagePrompt: "Название новой страницы:",
+    newPageDefault: "О компании",
+    exportZip: "Экспорт ZIP",
+    undo: "Отменить (Ctrl+Z)",
+    redo: "Повторить (Ctrl+Shift+Z)",
+    breakpoints: {
+      desktop: "Desktop",
+      tablet: "Tablet",
+      mobile: "Mobile",
+    },
+    rail: {
+      editor: "Редактор",
+      cms: "Мини-CMS",
+      media: "Медиа",
+      export: "Экспорт",
+    },
+    leftTabs: {
+      blocks: "Блоки",
+      chrome: "Из Chrome",
+      structure: "Структура",
+    },
+    inspectorTabs: {
+      content: "Контент",
+      design: "Дизайн",
+    },
+    addBlockHint: "Перетащите блок на холст или нажмите «+»",
+    emptyCanvas: "На странице пока нет блоков. Перетащите блок из левой панели.",
+    emptyChromeTitle: "Импорт блоков из Chrome",
+    emptyChromeDesc:
+      "Здесь появятся HTML + Tailwind блоки с полями data-field, присланные из вашего расширения с живым превью и Design Prompt.",
+    emptyChromeEndpoint: "Серверный приём POST /api/blocks/import подключается на Шаге 4.",
+    hiddenBadge: "Скрыт",
+    blockActions: {
+      drag: "Перетащить блок",
+      up: "Поднять выше",
+      down: "Опустить ниже",
+      duplicate: "Дублировать блок",
+      hide: "Скрыть блок",
+      show: "Показать блок",
+      delete: "Удалить блок",
+    },
+    inspector: {
+      noSelection: "Блок не выбран",
+      noSelectionHint: "Кликните по любому блоку на холсте или во вкладке «Структура».",
+      editingBreakpoint: "Режим правок",
+      overrideCount: "Переопределений",
+      resetDesign: "Сбросить стили",
+      mediaUrl: "URL изображения",
+      mediaBuiltin: "Встроенная графика",
+      accordions: {
+        layout: "Макет и размеры",
+        spacing: "Отступы",
+        surface: "Скругление, рамки и тень",
+        colors: "Фон и цвета",
+        typography: "Типографика",
+      },
+      fields: {
+        blockWidthPct: "Ширина блока (%)",
+        containerMaxWidth: "Ширина контейнера (px)",
+        minHeight: "Мин. высота (px)",
+        horizontalAlign: "Выравнивание по горизонтали",
+        verticalAlign: "Выравнивание по вертикали",
+        layoutMode: "Расположение",
+        columns: "Колонки",
+        gap: "Расстояние между элементами",
+        paddingTop: "Отступ сверху (padding)",
+        paddingBottom: "Отступ снизу (padding)",
+        paddingX: "Боковой отступ (paddingX)",
+        marginTop: "Внешний верх (margin)",
+        marginBottom: "Внешний низ (margin)",
+        blockRadius: "Скругление блока",
+        cardRadius: "Скругление карточек",
+        buttonRadius: "Скругление кнопок",
+        borderWidth: "Толщина рамки",
+        shadow: "Тень",
+        opacity: "Прозрачность",
+        surfaceTheme: "Тема секции",
+        backgroundColor: "Цвет фона",
+        textColor: "Цвет текста",
+        accentColor: "Акцент",
+        headingFont: "Шрифт заголовков",
+        headingSize: "Размер заголовка",
+        bodySize: "Размер текста",
+        headingWeight: "Жирность заголовка",
+        lineHeight: "Межстрочный интервал",
+        letterSpacing: "Трекинг (em)",
+      },
+    },
+    cmsPreview: {
+      titleArticles: "Мини-CMS: статьи и публикации",
+      titleProducts: "Мини-CMS: товары каталога (UZS)",
+      subtitle:
+        "Обзор записей активного шаблона. Создание, редактирование в шторке 560px и сохранение в SQLite подключаются на Шаге 5.",
+      colTitle: "Название",
+      colCategory: "Категория",
+      colPrice: "Цена (UZS)",
+      colDate: "Дата",
+      colStatus: "Языки",
+      allCategories: "Все",
+      empty: "Записи отсутствуют.",
+    },
+    mediaPreview: {
+      title: "Медиабиблиотека",
+      subtitle:
+        "Встроенная графика шаблонов проекта. Загрузка реальных фото с авто-ресайзом ≤1600px и сжатием в .webp через sharp подключается на Шаге 3.",
+    },
+    exportPreview: {
+      title: "Подготовка к экспорту ZIP",
+      subtitle:
+        "Сводка готовности активного проекта. Сборка и скачивание автономного архива подключаются на Шаге 6.",
+      pagesCount: "Страниц",
+      blocksCount: "Блоков",
+      itemsCount: "Записей CMS",
+      localeReady: "Перевод RU / UZ заполнен",
+      localeMissing: "Есть незаполненные поля",
+      fileListTitle: "Планируемые файлы архива",
+    },
+  },
+  uz: {
+    appName: "SiteCraft",
+    templateLabel: "Shablon",
+    templates: {
+      news: "Toshkent Xabar (Yangiliklar)",
+      shop: "Rishton Craft (Do'kon UZS)",
+      business: "SilkWay Logistics (Biznes)",
+      corporate: "Chorsu Arch (Xizmatlar byurosi)",
+    },
+    pages: "Sahifalar",
+    addPage: "Sahifa qo'shish",
+    newPagePrompt: "Yangi sahifa nomi:",
+    newPageDefault: "Kompaniya haqida",
+    exportZip: "ZIP eksport",
+    undo: "Bekor qilish (Ctrl+Z)",
+    redo: "Takrorlash (Ctrl+Shift+Z)",
+    breakpoints: {
+      desktop: "Desktop",
+      tablet: "Tablet",
+      mobile: "Mobile",
+    },
+    rail: {
+      editor: "Muharrir",
+      cms: "Mini-CMS",
+      media: "Media",
+      export: "Eksport",
+    },
+    leftTabs: {
+      blocks: "Bloklar",
+      chrome: "Chrome'dan",
+      structure: "Tuzilma",
+    },
+    inspectorTabs: {
+      content: "Kontent",
+      design: "Dizayn",
+    },
+    addBlockHint: "Blokni xolstga sudrang yoki «+» tugmasini bosing",
+    emptyCanvas: "Sahifada hali blok yo'q. Chap paneldan blok sudrab tashlang.",
+    emptyChromeTitle: "Chrome'dan blok importi",
+    emptyChromeDesc:
+      "Bu yerda kengaytma orqali yuborilgan data-field maydonli HTML + Tailwind bloklari jonli ko'rinish va Design Prompt bilan chiqadi.",
+    emptyChromeEndpoint: "POST /api/blocks/import server nuqtasi 4-bosqichda ulanadi.",
+    hiddenBadge: "Yashirin",
+    blockActions: {
+      drag: "Blokni ko'chirish",
+      up: "Yuqoriga",
+      down: "Pastga",
+      duplicate: "Nusxalash",
+      hide: "Yashirish",
+      show: "Ko'rsatish",
+      delete: "O'chirish",
+    },
+    inspector: {
+      noSelection: "Blok tanlanmagan",
+      noSelectionHint: "Xolstdagi yoki «Tuzilma» ro'yxatidagi istalgan blokni bosing.",
+      editingBreakpoint: "Tahrir rejimi",
+      overrideCount: "O'zgarishlar",
+      resetDesign: "Stilni tiklash",
+      mediaUrl: "Rasm URL manzili",
+      mediaBuiltin: "Ichki grafika",
+      accordions: {
+        layout: "Maket va o'lchamlar",
+        spacing: "Oraliqlar",
+        surface: "Yumaloqlash, hoshiya va soya",
+        colors: "Fon va ranglar",
+        typography: "Tipografiya",
+      },
+      fields: {
+        blockWidthPct: "Blok kengligi (%)",
+        containerMaxWidth: "Konteyner kengligi (px)",
+        minHeight: "Min. balandlik (px)",
+        horizontalAlign: "Gorizontal tekislash",
+        verticalAlign: "Vertikal tekislash",
+        layoutMode: "Joylashuv",
+        columns: "Ustunlar",
+        gap: "Elementlar oralig'i",
+        paddingTop: "Yuqori padding",
+        paddingBottom: "Pastki padding",
+        paddingX: "Yon padding (paddingX)",
+        marginTop: "Yuqori margin",
+        marginBottom: "Pastki margin",
+        blockRadius: "Blok radiusi",
+        cardRadius: "Kartochka radiusi",
+        buttonRadius: "Tugma radiusi",
+        borderWidth: "Hoshiya qalinligi",
+        shadow: "Soya",
+        opacity: "Shaffoflik",
+        surfaceTheme: "Bo'lim mavzusi",
+        backgroundColor: "Fon rangi",
+        textColor: "Matn rangi",
+        accentColor: "Aksent",
+        headingFont: "Sarlavha shrifti",
+        headingSize: "Sarlavha o'lchami",
+        bodySize: "Matn o'lchami",
+        headingWeight: "Sarlavha qalinligi",
+        lineHeight: "Qator oralig'i",
+        letterSpacing: "Harf oralig'i (em)",
+      },
+    },
+    cmsPreview: {
+      titleArticles: "Mini-CMS: maqolalar va nashrlar",
+      titleProducts: "Mini-CMS: katalog tovarlari (UZS)",
+      subtitle:
+        "Faol shablon yozuvlari ko'rinishi. Yaratish, 560px oynada tahrirlash va SQLite saqlash 5-bosqichda ulanadi.",
+      colTitle: "Nomi",
+      colCategory: "Kategoriya",
+      colPrice: "Narx (UZS)",
+      colDate: "Sana",
+      colStatus: "Tillar",
+      allCategories: "Barchasi",
+      empty: "Yozuvlar mavjud emas.",
+    },
+    mediaPreview: {
+      title: "Media kutubxona",
+      subtitle:
+        "Loyiha shablonlarining ichki grafikasi. Real rasmlarni yuklash va sharp orqali ≤1600px .webp siqish 3-bosqichda ulanadi.",
+    },
+    exportPreview: {
+      title: "ZIP eksportga tayyorgarlik",
+      subtitle:
+        "Faol loyiha tayyorlik xulosasi. Avtonom arxivni yig'ish va yuklab olish 6-bosqichda ulanadi.",
+      pagesCount: "Sahifalar",
+      blocksCount: "Bloklar",
+      itemsCount: "CMS yozuvlari",
+      localeReady: "RU / UZ tarjima to'liq",
+      localeMissing: "Bo'sh maydonlar mavjud",
+      fileListTitle: "Rejalashtirilgan arxiv fayllari",
+    },
+  },
+};
+
+export const FIELD_LABELS: Record<string, { ru: string; uz: string; multiline?: boolean }> = {
+  brand: { ru: "Бренд", uz: "Brend" },
+  eyebrow: { ru: "Подпись раздела", uz: "Bo'lim yorlig'i" },
+  title: { ru: "Заголовок", uz: "Sarlavha" },
+  subtitle: { ru: "Подзаголовок", uz: "Quyi sarlavha", multiline: true },
+  ctaLabel: { ru: "Текст кнопки", uz: "Tugma matni" },
+  ctaSecondary: { ru: "Вторая кнопка", uz: "Ikkinchi tugma" },
+  ctaHref: { ru: "Ссылка кнопки", uz: "Tugma havolasi" },
+  body: { ru: "Основной текст", uz: "Asosiy matn", multiline: true },
+  caption: { ru: "Подпись к фото", uz: "Rasm osti yozuvi" },
+  note: { ru: "Примечание", uz: "Izoh" },
+  meta: { ru: "Метаданные", uz: "Metama'lumot" },
+  item1Title: { ru: "Пункт 1: заголовок", uz: "1-band: sarlavha" },
+  item1Text: { ru: "Пункт 1: описание", uz: "1-band: tavsif", multiline: true },
+  item2Title: { ru: "Пункт 2: заголовок", uz: "2-band: sarlavha" },
+  item2Text: { ru: "Пункт 2: описание", uz: "2-band: tavsif", multiline: true },
+  item3Title: { ru: "Пункт 3: заголовок", uz: "3-band: sarlavha" },
+  item3Text: { ru: "Пункт 3: описание", uz: "3-band: tavsif", multiline: true },
+  item4Title: { ru: "Пункт 4: заголовок", uz: "4-band: sarlavha" },
+  item4Text: { ru: "Пункт 4: описание", uz: "4-band: tavsif", multiline: true },
+  metric1Value: { ru: "Показатель 1", uz: "Ko'rsatkich 1" },
+  metric1Label: { ru: "Подпись 1", uz: "Yorliq 1" },
+  metric2Value: { ru: "Показатель 2", uz: "Ko'rsatkich 2" },
+  metric2Label: { ru: "Подпись 2", uz: "Yorliq 2" },
+  metric3Value: { ru: "Показатель 3", uz: "Ko'rsatkich 3" },
+  metric3Label: { ru: "Подпись 3", uz: "Yorliq 3" },
+  plan1Name: { ru: "Тариф 1: название", uz: "1-tarif: nomi" },
+  plan1Price: { ru: "Тариф 1: цена", uz: "1-tarif: narxi" },
+  plan1Desc: { ru: "Тариф 1: условия", uz: "1-tarif: shartlari", multiline: true },
+  plan2Name: { ru: "Тариф 2: название", uz: "2-tarif: nomi" },
+  plan2Price: { ru: "Тариф 2: цена", uz: "2-tarif: narxi" },
+  plan2Desc: { ru: "Тариф 2: условия", uz: "2-tarif: shartlari", multiline: true },
+  address: { ru: "Адрес", uz: "Manzil" },
+  phone: { ru: "Телефон", uz: "Telefon" },
+  email: { ru: "Email", uz: "Email" },
+  copyright: { ru: "Копирайт", uz: "Mualliflik huquqi" },
+};

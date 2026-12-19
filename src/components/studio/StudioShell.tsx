@@ -1,0 +1,418 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createBlockInstance,
+  createDefaultDesign,
+  createInitialTemplateData,
+  createUid,
+} from "@/lib/templates";
+import { STUDIO_COPY } from "@/lib/studio-i18n";
+import type {
+  BlockDesignBase,
+  BlockInstance,
+  BlockType,
+  Breakpoint,
+  CmsCategory,
+  CmsItem,
+  InspectorTab,
+  LeftTab,
+  Locale,
+  SiteProject,
+  StudioSection,
+  TemplateId,
+} from "@/types/sitecraft";
+import { TopBar } from "@/components/studio/TopBar";
+import { NavRail } from "@/components/studio/NavRail";
+import { LeftPanel } from "@/components/studio/LeftPanel";
+import { CanvasViewport } from "@/components/studio/CanvasViewport";
+import { RightInspector } from "@/components/studio/RightInspector";
+import { SectionOverview } from "@/components/studio/SectionOverview";
+
+interface HistoryState {
+  past: SiteProject[];
+  present: SiteProject;
+  future: SiteProject[];
+}
+
+const HISTORY_LIMIT = 50;
+
+function cloneProject(proj: SiteProject): SiteProject {
+  return JSON.parse(JSON.stringify(proj)) as SiteProject;
+}
+
+export function StudioShell() {
+  const initialBundle = useMemo(() => createInitialTemplateData("shop"), []);
+  const [history, setHistory] = useState<HistoryState>({
+    past: [],
+    present: initialBundle.project,
+    future: [],
+  });
+  const [categories, setCategories] = useState<CmsCategory[]>(initialBundle.categories);
+  const [items, setItems] = useState<CmsItem[]>(initialBundle.items);
+  const [activeSection, setActiveSection] = useState<StudioSection>("editor");
+  const [leftTab, setLeftTab] = useState<LeftTab>("blocks");
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab>("content");
+  const [locale, setLocale] = useState<Locale>("ru");
+  const [breakpoint, setBreakpoint] = useState<Breakpoint>("desktop");
+  const [activePageId, setActivePageId] = useState<string>(initialBundle.project.pages[0].id);
+  const [selectedBlockId, setSelectedBlockId] = useState<string | null>(
+    initialBundle.project.pages[0].blocks[0]?.id ?? null,
+  );
+  const [flashedBlockId, setFlashedBlockId] = useState<string | null>(null);
+  const flashTimerRef = useRef<number | null>(null);
+
+  const project = history.present;
+  const activePage = project.pages.find((p) => p.id === activePageId) ?? project.pages[0];
+  const selectedBlock =
+    activePage.blocks.find((b) => b.id === selectedBlockId) ?? null;
+
+  const triggerFlash = useCallback((blockId: string | null) => {
+    if (!blockId) return;
+    if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current);
+    setFlashedBlockId(null);
+    requestAnimationFrame(() => {
+      setFlashedBlockId(blockId);
+      flashTimerRef.current = window.setTimeout(() => setFlashedBlockId(null), 700);
+    });
+  }, []);
+
+  const commitProject = useCallback(
+    (updater: (draft: SiteProject) => SiteProject, flashId?: string | null) => {
+      setHistory((prev) => {
+        const next = updater(cloneProject(prev.present));
+        next.updatedAt = new Date().toISOString();
+        const past = [...prev.past, prev.present].slice(-HISTORY_LIMIT);
+        return { past, present: next, future: [] };
+      });
+      if (flashId) triggerFlash(flashId);
+    },
+    [triggerFlash],
+  );
+
+  const handleUndo = useCallback(() => {
+    setHistory((prev) => {
+      if (prev.past.length === 0) return prev;
+      const previous = prev.past[prev.past.length - 1];
+      const nextPast = prev.past.slice(0, -1);
+      return { past: nextPast, present: previous, future: [prev.present, ...prev.future] };
+    });
+    if (selectedBlockId) triggerFlash(selectedBlockId);
+  }, [selectedBlockId, triggerFlash]);
+
+  const handleRedo = useCallback(() => {
+    setHistory((prev) => {
+      if (prev.future.length === 0) return prev;
+      const next = prev.future[0];
+      const nextFuture = prev.future.slice(1);
+      return { past: [...prev.past, prev.present], present: next, future: nextFuture };
+    });
+    if (selectedBlockId) triggerFlash(selectedBlockId);
+  }, [selectedBlockId, triggerFlash]);
+
+  // Горячие клавиши Undo / Redo (Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isEditingField =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable);
+      if (isEditingField) return;
+
+      const mod = e.ctrlKey || e.metaKey;
+      if (!mod) return;
+
+      const key = e.key.toLowerCase();
+      if (key === "z" && !e.shiftKey) {
+        e.preventDefault();
+        handleUndo();
+      } else if ((key === "z" && e.shiftKey) || key === "y") {
+        e.preventDefault();
+        handleRedo();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleUndo, handleRedo]);
+
+  const handleTemplateChange = (templateId: TemplateId) => {
+    const bundle = createInitialTemplateData(templateId);
+    setHistory({ past: [], present: bundle.project, future: [] });
+    setCategories(bundle.categories);
+    setItems(bundle.items);
+    setActivePageId(bundle.project.pages[0].id);
+    setSelectedBlockId(bundle.project.pages[0].blocks[0]?.id ?? null);
+    setActiveSection("editor");
+  };
+
+  const handleAddPage = () => {
+    const t = STUDIO_COPY[locale];
+    const title = window.prompt(t.newPagePrompt, t.newPageDefault);
+    if (!title?.trim()) return;
+    const clean = title.trim();
+    const slug =
+      clean
+        .toLowerCase()
+        .replace(/[^a-z0-9а-яё]+/gi, "-")
+        .replace(/^-|-$/g, "") || `page-${project.pages.length + 1}`;
+    const newPageId = createUid("page");
+    const firstBlock = createBlockInstance("text", project.brand);
+    commitProject((draft) => {
+      draft.pages.push({
+        id: newPageId,
+        slug: `${slug}-${project.pages.length + 1}`,
+        title: { ru: clean, uz: clean },
+        blocks: [firstBlock],
+      });
+      return draft;
+    });
+    setActivePageId(newPageId);
+    setSelectedBlockId(firstBlock.id);
+    setActiveSection("editor");
+  };
+
+  const handleInsertNewBlockAt = (type: Exclude<BlockType, "chrome">, index: number) => {
+    const newBlock = createBlockInstance(type, project.brand);
+    commitProject((draft) => {
+      const page = draft.pages.find((p) => p.id === activePage.id);
+      if (!page) return draft;
+      page.blocks.splice(index, 0, newBlock);
+      return draft;
+    }, newBlock.id);
+    setSelectedBlockId(newBlock.id);
+  };
+
+  const handleAddBlock = (type: Exclude<BlockType, "chrome">) => {
+    const currentIndex = activePage.blocks.findIndex((b) => b.id === selectedBlockId);
+    const insertAt = currentIndex >= 0 ? currentIndex + 1 : activePage.blocks.length;
+    handleInsertNewBlockAt(type, insertAt);
+  };
+
+  const handleReorderBlocks = (fromIndex: number, toIndex: number) => {
+    if (fromIndex === toIndex) return;
+    const movedId = activePage.blocks[fromIndex]?.id ?? null;
+    commitProject((draft) => {
+      const page = draft.pages.find((p) => p.id === activePage.id);
+      if (!page) return draft;
+      const [moved] = page.blocks.splice(fromIndex, 1);
+      if (!moved) return draft;
+      page.blocks.splice(toIndex, 0, moved);
+      return draft;
+    }, movedId);
+  };
+
+  const handleMoveBlock = (blockId: string, direction: "up" | "down") => {
+    const idx = activePage.blocks.findIndex((b) => b.id === blockId);
+    if (idx < 0) return;
+    const target = direction === "up" ? idx - 1 : idx + 1;
+    if (target < 0 || target >= activePage.blocks.length) return;
+    handleReorderBlocks(idx, target);
+  };
+
+  const handleDuplicateBlock = (blockId: string) => {
+    const idx = activePage.blocks.findIndex((b) => b.id === blockId);
+    if (idx < 0) return;
+    const copy = JSON.parse(JSON.stringify(activePage.blocks[idx])) as BlockInstance;
+    copy.id = createUid(`blk-${copy.type}`);
+    commitProject((draft) => {
+      const page = draft.pages.find((p) => p.id === activePage.id);
+      if (!page) return draft;
+      page.blocks.splice(idx + 1, 0, copy);
+      return draft;
+    }, copy.id);
+    setSelectedBlockId(copy.id);
+  };
+
+  const handleToggleHideBlock = (blockId: string) => {
+    commitProject((draft) => {
+      const page = draft.pages.find((p) => p.id === activePage.id);
+      const blk = page?.blocks.find((b) => b.id === blockId);
+      if (blk) blk.hidden = !blk.hidden;
+      return draft;
+    }, blockId);
+  };
+
+  const handleDeleteBlock = (blockId: string) => {
+    const idx = activePage.blocks.findIndex((b) => b.id === blockId);
+    commitProject((draft) => {
+      const page = draft.pages.find((p) => p.id === activePage.id);
+      if (!page) return draft;
+      page.blocks = page.blocks.filter((b) => b.id !== blockId);
+      return draft;
+    });
+    if (selectedBlockId === blockId) {
+      const fallback = activePage.blocks[idx + 1] ?? activePage.blocks[idx - 1] ?? null;
+      setSelectedBlockId(fallback?.id ?? null);
+    }
+  };
+
+  const handleFieldChange = (blockId: string, field: string, value: string) => {
+    commitProject((draft) => {
+      const page = draft.pages.find((p) => p.id === activePage.id);
+      const blk = page?.blocks.find((b) => b.id === blockId);
+      if (!blk) return draft;
+      blk.content[locale][field] = value;
+      return draft;
+    });
+  };
+
+  const handleMediaChange = (url: string) => {
+    if (!selectedBlockId) return;
+    commitProject((draft) => {
+      const page = draft.pages.find((p) => p.id === activePage.id);
+      const blk = page?.blocks.find((b) => b.id === selectedBlockId);
+      if (!blk) return draft;
+      blk.media = { ...(blk.media ?? {}), image: url };
+      return draft;
+    });
+  };
+
+  const handleDesignChange = <K extends keyof BlockDesignBase>(
+    key: K,
+    value: BlockDesignBase[K],
+  ) => {
+    if (!selectedBlockId) return;
+    commitProject((draft) => {
+      const page = draft.pages.find((p) => p.id === activePage.id);
+      const blk = page?.blocks.find((b) => b.id === selectedBlockId);
+      if (!blk) return draft;
+      if (breakpoint === "desktop") {
+        blk.design[key] = value;
+      } else {
+        blk.design.responsive = blk.design.responsive ?? {};
+        blk.design.responsive[breakpoint] = {
+          ...(blk.design.responsive[breakpoint] ?? {}),
+          [key]: value,
+        };
+      }
+      return draft;
+    });
+  };
+
+  const handleResetDesign = () => {
+    if (!selectedBlockId) return;
+    commitProject((draft) => {
+      const page = draft.pages.find((p) => p.id === activePage.id);
+      const blk = page?.blocks.find((b) => b.id === selectedBlockId);
+      if (!blk) return draft;
+      if (breakpoint === "desktop") {
+        blk.design = createDefaultDesign({
+          backgroundColor: draft.brand.surface,
+          textColor: draft.brand.ink,
+          accentColor: draft.brand.accent,
+        });
+      } else if (blk.design.responsive) {
+        delete blk.design.responsive[breakpoint];
+      }
+      return draft;
+    }, selectedBlockId);
+  };
+
+  const ruComplete = activePage.blocks.every((b) =>
+    Object.keys(b.content.ru).every((k) => Boolean(b.content.ru[k]?.trim())),
+  );
+  const uzComplete = activePage.blocks.every((b) =>
+    Object.keys(b.content.ru).every((k) => Boolean(b.content.uz[k]?.trim())),
+  );
+
+  return (
+    <div className="h-screen w-screen overflow-hidden flex flex-col bg-[var(--studio-bg)]">
+      <TopBar
+        locale={locale}
+        onLocaleChange={setLocale}
+        templateId={project.templateId}
+        onTemplateChange={handleTemplateChange}
+        pages={project.pages}
+        activePageId={activePage.id}
+        onPageChange={(id) => {
+          setActivePageId(id);
+          const nextPage = project.pages.find((p) => p.id === id);
+          setSelectedBlockId(nextPage?.blocks[0]?.id ?? null);
+        }}
+        onAddPage={handleAddPage}
+        breakpoint={breakpoint}
+        onBreakpointChange={setBreakpoint}
+        canUndo={history.past.length > 0}
+        canRedo={history.future.length > 0}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+        onOpenExport={() => setActiveSection("export")}
+        ruComplete={ruComplete}
+        uzComplete={uzComplete}
+      />
+
+      <div className="flex-1 min-h-0 flex overflow-hidden">
+        <NavRail
+          locale={locale}
+          activeSection={activeSection}
+          onSelect={setActiveSection}
+        />
+
+        {activeSection === "editor" ? (
+          <>
+            <LeftPanel
+              locale={locale}
+              activeTab={leftTab}
+              onTabChange={setLeftTab}
+              blocks={activePage.blocks}
+              selectedBlockId={selectedBlockId}
+              onSelectBlock={(id) => {
+                setSelectedBlockId(id);
+                triggerFlash(id);
+              }}
+              onAddBlock={handleAddBlock}
+              onDuplicateBlock={handleDuplicateBlock}
+              onToggleHideBlock={handleToggleHideBlock}
+              onDeleteBlock={handleDeleteBlock}
+              onReorderBlocks={handleReorderBlocks}
+            />
+
+            <CanvasViewport
+              locale={locale}
+              breakpoint={breakpoint}
+              brand={project.brand}
+              blocks={activePage.blocks}
+              categories={categories}
+              items={items}
+              selectedBlockId={selectedBlockId}
+              flashedBlockId={flashedBlockId}
+              onSelectBlock={setSelectedBlockId}
+              onFieldChange={handleFieldChange}
+              onMoveBlock={handleMoveBlock}
+              onDuplicateBlock={handleDuplicateBlock}
+              onToggleHideBlock={handleToggleHideBlock}
+              onDeleteBlock={handleDeleteBlock}
+              onReorderBlocks={handleReorderBlocks}
+              onInsertNewBlockAt={handleInsertNewBlockAt}
+            />
+
+            <RightInspector
+              locale={locale}
+              breakpoint={breakpoint}
+              onBreakpointChange={setBreakpoint}
+              activeTab={inspectorTab}
+              onTabChange={setInspectorTab}
+              block={selectedBlock}
+              onFieldChange={(field, value) => {
+                if (selectedBlockId) handleFieldChange(selectedBlockId, field, value);
+              }}
+              onMediaChange={handleMediaChange}
+              onDesignChange={handleDesignChange}
+              onResetDesign={handleResetDesign}
+            />
+          </>
+        ) : (
+          <SectionOverview
+            section={activeSection}
+            locale={locale}
+            project={project}
+            categories={categories}
+            items={items}
+          />
+        )}
+      </div>
+    </div>
+  );
+}

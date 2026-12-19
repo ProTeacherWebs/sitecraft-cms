@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640">
+  <rect width="960" height="640" fill="#ECEFF1"/>
+  <rect x="0" y="510" width="960" height="130" fill="#D8DFE3"/>
+  <!-- Архитектурный объём с аркой и атриумом -->
+  <rect x="140" y="160" width="380" height="350" fill="#1F2933"/>
+  <rect x="520" y="230" width="300" height="280" fill="#32404B"/>
+  <rect x="210" y="110" width="240" height="50" fill="#1E5649"/>
+  <!-- Вертикальные ламели фасада -->
+  <g stroke="#ECEFF1" stroke-width="5" opacity="0.8">
+    <line x1="200" y1="220" x2="200" y2="510"/>
+    <line x1="240" y1="220" x2="240" y2="510"/>
+    <line x1="280" y1="220" x2="280" y2="510"/>
+    <line x1="320" y1="220" x2="320" y2="510"/>
+    <line x1="360" y1="220" x2="360" y2="510"/>
+    <line x1="400" y1="220" x2="400" y2="510"/>
+    <line x1="440" y1="220" x2="440" y2="510"/>
+  </g>
+  <!-- Входная арка -->
+  <path d="M590 510 L590 365 A80 80 0 0 1 750 365 L750 510 Z" fill="#ECEFF1"/>
+  <path d="M620 510 L620 370 A50 50 0 0 1 720 370 L720 510 Z" fill="#1E5649" opacity="0.86"/>
+  <!-- Размерные линии чертежа -->
+  <line x1="140" y1="548" x2="820" y2="548" stroke="#1F2933" stroke-width="2"/>
+  <line x1="140" y1="538" x2="140" y2="558" stroke="#1F2933" stroke-width="2"/>
+  <line x1="520" y1="538" x2="520" y2="558" stroke="#1F2933" stroke-width="2"/>
+  <line x1="820" y1="538" x2="820" y2="558" stroke="#1F2933" stroke-width="2"/>
+</svg>

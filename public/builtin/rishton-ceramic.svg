@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640">
+  <rect width="960" height="640" fill="#F2ECE2"/>
+  <rect x="0" y="458" width="960" height="182" fill="#DFD5C5"/>
+  <line x1="0" y1="458" x2="960" y2="458" stroke="#C5B8A3" stroke-width="2"/>
+  <ellipse cx="480" cy="492" rx="220" ry="30" fill="#C4B69F" opacity="0.65"/>
+  <!-- Керамическое блюдо с кобальтовой росписью -->
+  <circle cx="380" cy="316" r="168" fill="#FAF8F4" stroke="#1E4D7B" stroke-width="10"/>
+  <circle cx="380" cy="316" r="142" fill="none" stroke="#1E4D7B" stroke-width="3" stroke-dasharray="14 8"/>
+  <circle cx="380" cy="316" r="112" fill="none" stroke="#2D6A9F" stroke-width="2"/>
+  <path d="M380 218 L398 278 L460 278 L410 314 L428 374 L380 338 L332 374 L350 314 L300 278 L362 278 Z" fill="#1E4D7B" opacity="0.9"/>
+  <circle cx="380" cy="316" r="24" fill="#FAF8F4" stroke="#1E4D7B" stroke-width="4"/>
+  <!-- Высокий кувшин -->
+  <path d="M636 472 C600 410 604 328 656 270 L664 176 L724 176 L732 270 C784 328 788 410 752 472 Z" fill="#1E4D7B"/>
+  <path d="M642 360 Q694 388 746 360" fill="none" stroke="#FAF8F4" stroke-width="6"/>
+  <path d="M634 404 Q694 434 754 404" fill="none" stroke="#85B3D1" stroke-width="4"/>
+  <ellipse cx="694" cy="176" rx="34" ry="8" fill="#143759"/>
+  <path d="M726 206 C776 206 782 288 738 308" fill="none" stroke="#1E4D7B" stroke-width="14" stroke-linecap="round"/>
+  <rect x="64" y="60" width="160" height="8" fill="#1E4D7B" opacity="0.25"/>
+</svg>

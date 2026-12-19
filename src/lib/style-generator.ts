@@ -141,6 +141,7 @@ export function buildBlockCssRules(
   const cardDecls: string[] = [];
   const btnDecls: string[] = [];
   const gridDecls: string[] = [];
+  const layoutDecls: string[] = [];
   const overlayDecls: string[] = [];
 
   if (d.blockWidthPct !== undefined) sectionDecls.push(`width: ${d.blockWidthPct}%;`);
@@ -222,6 +223,23 @@ export function buildBlockCssRules(
   }
   if (d.gap !== undefined) gridDecls.push(`gap: ${d.gap}px;`);
 
+  if (d.displayMode === "flex") {
+    layoutDecls.push("display: flex;");
+    layoutDecls.push(`flex-direction: ${d.flexDirection ?? "row"};`);
+    layoutDecls.push(`flex-wrap: ${d.flexWrap ?? "wrap"};`);
+    layoutDecls.push(`justify-content: ${d.justifyContent ?? "space-between"};`);
+    if (d.gap !== undefined) layoutDecls.push(`gap: ${d.gap}px;`);
+  } else if (d.displayMode === "grid") {
+    layoutDecls.push("display: grid;");
+    layoutDecls.push(`grid-template-columns: repeat(${d.columns ?? 3}, minmax(0, 1fr));`);
+    if (d.gap !== undefined) layoutDecls.push(`gap: ${d.gap}px;`);
+  } else if (isOverride) {
+    if (d.flexDirection !== undefined) layoutDecls.push(`flex-direction: ${d.flexDirection};`);
+    if (d.flexWrap !== undefined) layoutDecls.push(`flex-wrap: ${d.flexWrap};`);
+    if (d.justifyContent !== undefined) layoutDecls.push(`justify-content: ${d.justifyContent};`);
+    if (d.gap !== undefined) layoutDecls.push(`gap: ${d.gap}px;`);
+  }
+
   if (d.backgroundOverlay !== undefined) {
     overlayDecls.push(`opacity: ${d.backgroundOverlay};`);
   }
@@ -233,6 +251,7 @@ export function buildBlockCssRules(
   if (cardDecls.length) chunks.push(`${selector} .sc-card {\n  ${cardDecls.join("\n  ")}\n}`);
   if (btnDecls.length) chunks.push(`${selector} .sc-btn {\n  ${btnDecls.join("\n  ")}\n}`);
   if (gridDecls.length) chunks.push(`${selector} .sc-grid {\n  ${gridDecls.join("\n  ")}\n}`);
+  if (layoutDecls.length) chunks.push(`${selector} .sc-layout {\n  ${layoutDecls.join("\n  ")}\n}`);
   if (overlayDecls.length) chunks.push(`${selector} .sc-bg-overlay {\n  ${overlayDecls.join("\n  ")}\n}`);
 
   return chunks.join("\n");

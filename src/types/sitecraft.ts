@@ -29,6 +29,7 @@ export type BlockCategory =
   | "custom";
 
 export type BlockType =
+  | "navbar"
   | "hero"
   | "split"
   | "features"
@@ -56,6 +57,10 @@ export interface BlockDesignBase {
   horizontalAlign: "left" | "center" | "right";
   verticalAlign: "start" | "center" | "end";
   layoutMode: "text-left" | "media-left" | "stacked";
+  displayMode: "auto" | "flex" | "grid";
+  flexDirection: "row" | "column";
+  flexWrap: "wrap" | "nowrap";
+  justifyContent: "flex-start" | "center" | "flex-end" | "space-between" | "space-around";
   columns: 1 | 2 | 3 | 4;
   gap: number; // 0..64
 

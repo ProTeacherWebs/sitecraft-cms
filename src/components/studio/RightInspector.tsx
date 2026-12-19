@@ -720,30 +720,154 @@ export function RightInspector({
 
               <div className="space-y-1">
                 <div className="text-[11px] text-[var(--studio-ink-muted)] flex items-center gap-1.5">
-                  {t.inspector.fields.columns}
+                  {t.inspector.displayModeLabel}
                   <OverrideDot
-                    active={isOverridden("columns")}
+                    active={isOverridden("displayMode")}
                     title={t.inspector.clearOverrideHint}
-                    onClick={() => onClearDesignOverride("columns")}
+                    onClick={() => onClearDesignOverride("displayMode")}
                   />
                 </div>
-                <div className="grid grid-cols-4 gap-1">
-                  {([1, 2, 3, 4] as const).map((col) => (
+                <div className="grid grid-cols-3 gap-1">
+                  {(["auto", "flex", "grid"] as const).map((dm) => (
                     <button
-                      key={col}
+                      key={dm}
                       type="button"
-                      onClick={() => onDesignChange("columns", col)}
-                      className={`h-7 rounded-[4px] border text-[11px] font-mono font-semibold ${
-                        d.columns === col
+                      data-testid={`design-display-${dm}`}
+                      onClick={() => onDesignChange("displayMode", dm)}
+                      className={`h-7 rounded-[4px] border text-[11px] font-bold ${
+                        d.displayMode === dm
                           ? "bg-[var(--studio-accent)] border-[var(--studio-accent)] text-[var(--studio-accent-ink)]"
                           : "bg-[var(--studio-surface)] border-[var(--studio-border-strong)] text-[var(--studio-ink-muted)] hover:text-[var(--studio-ink)]"
                       }`}
                     >
-                      {col}
+                      {t.inspector.displayOptions[dm]}
                     </button>
                   ))}
                 </div>
               </div>
+
+              {d.displayMode === "flex" ? (
+                <div className="space-y-2.5 pl-2.5 border-l-2 border-[var(--studio-border-strong)]">
+                  <div className="space-y-1">
+                    <div className="text-[11px] text-[var(--studio-ink-muted)] flex items-center gap-1.5">
+                      {t.inspector.flexDirectionLabel}
+                      <OverrideDot
+                        active={isOverridden("flexDirection")}
+                        title={t.inspector.clearOverrideHint}
+                        onClick={() => onClearDesignOverride("flexDirection")}
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-1">
+                      {(["row", "column"] as const).map((dir) => (
+                        <button
+                          key={dir}
+                          type="button"
+                          data-testid={`design-flex-${dir}`}
+                          onClick={() => onDesignChange("flexDirection", dir)}
+                          className={`h-7 rounded-[4px] border text-[11px] font-bold ${
+                            d.flexDirection === dir
+                              ? "bg-[var(--studio-accent)] border-[var(--studio-accent)] text-[var(--studio-accent-ink)]"
+                              : "bg-[var(--studio-surface)] border-[var(--studio-border-strong)] text-[var(--studio-ink-muted)]"
+                          }`}
+                        >
+                          {t.inspector.flexDirOptions[dir]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="text-[11px] text-[var(--studio-ink-muted)] flex items-center gap-1.5">
+                      {t.inspector.flexWrapLabel}
+                      <OverrideDot
+                        active={isOverridden("flexWrap")}
+                        title={t.inspector.clearOverrideHint}
+                        onClick={() => onClearDesignOverride("flexWrap")}
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-1">
+                      {(["wrap", "nowrap"] as const).map((wrap) => (
+                        <button
+                          key={wrap}
+                          type="button"
+                          onClick={() => onDesignChange("flexWrap", wrap)}
+                          className={`h-7 rounded-[4px] border text-[11px] font-bold ${
+                            d.flexWrap === wrap
+                              ? "bg-[var(--studio-accent)] border-[var(--studio-accent)] text-[var(--studio-accent-ink)]"
+                              : "bg-[var(--studio-surface)] border-[var(--studio-border-strong)] text-[var(--studio-ink-muted)]"
+                          }`}
+                        >
+                          {t.inspector.flexWrapOptions[wrap]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="text-[11px] text-[var(--studio-ink-muted)] flex items-center gap-1.5">
+                      {t.inspector.justifyLabel}
+                      <OverrideDot
+                        active={isOverridden("justifyContent")}
+                        title={t.inspector.clearOverrideHint}
+                        onClick={() => onClearDesignOverride("justifyContent")}
+                      />
+                    </div>
+                    <div className="grid grid-cols-5 gap-0.5">
+                      {(
+                        [
+                          "flex-start",
+                          "center",
+                          "flex-end",
+                          "space-between",
+                          "space-around",
+                        ] as const
+                      ).map((jc) => (
+                        <button
+                          key={jc}
+                          type="button"
+                          title={jc}
+                          onClick={() => onDesignChange("justifyContent", jc)}
+                          className={`h-7 px-0.5 rounded-[3px] border text-[9px] font-bold truncate ${
+                            d.justifyContent === jc
+                              ? "bg-[var(--studio-accent)] border-[var(--studio-accent)] text-[var(--studio-accent-ink)]"
+                              : "bg-[var(--studio-surface)] border-[var(--studio-border-strong)] text-[var(--studio-ink-muted)]"
+                          }`}
+                        >
+                          {t.inspector.justifyOptions[jc]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  <div className="text-[11px] text-[var(--studio-ink-muted)] flex items-center gap-1.5">
+                    {t.inspector.fields.columns}
+                    <OverrideDot
+                      active={isOverridden("columns")}
+                      title={t.inspector.clearOverrideHint}
+                      onClick={() => onClearDesignOverride("columns")}
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 gap-1">
+                    {([1, 2, 3, 4] as const).map((col) => (
+                      <button
+                        key={col}
+                        type="button"
+                        data-testid={`design-cols-${col}`}
+                        onClick={() => onDesignChange("columns", col)}
+                        className={`h-7 rounded-[4px] border text-[11px] font-mono font-semibold ${
+                          d.columns === col
+                            ? "bg-[var(--studio-accent)] border-[var(--studio-accent)] text-[var(--studio-accent-ink)]"
+                            : "bg-[var(--studio-surface)] border-[var(--studio-border-strong)] text-[var(--studio-ink-muted)] hover:text-[var(--studio-ink)]"
+                        }`}
+                      >
+                        {col}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <ScrubberField
                 label={t.inspector.fields.gap}

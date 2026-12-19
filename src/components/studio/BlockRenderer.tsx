@@ -153,6 +153,51 @@ export function BlockRenderer({
   const effectiveCols =
     breakpoint === "mobile" ? 1 : breakpoint === "tablet" ? Math.min(d.columns, 2) : d.columns;
 
+  const isFlex = d.displayMode === "flex";
+  const getLayoutStyle = (defaultGridTemplate: string, extra?: React.CSSProperties): React.CSSProperties => {
+    if (d.displayMode === "flex") {
+      return {
+        display: "flex",
+        flexDirection: d.flexDirection,
+        flexWrap: d.flexWrap,
+        justifyContent: d.justifyContent,
+        alignItems:
+          d.verticalAlign === "start"
+            ? "flex-start"
+            : d.verticalAlign === "end"
+              ? "flex-end"
+              : "center",
+        gap: `${d.gap}px`,
+        ...extra,
+      };
+    }
+    if (d.displayMode === "grid") {
+      return {
+        display: "grid",
+        gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
+        gap: `${d.gap}px`,
+        alignItems:
+          d.verticalAlign === "start"
+            ? "start"
+            : d.verticalAlign === "end"
+              ? "end"
+              : "center",
+        ...extra,
+      };
+    }
+    return {
+      display: "grid",
+      gridTemplateColumns: defaultGridTemplate,
+      gap: `${d.gap}px`,
+      alignItems: "center",
+      ...extra,
+    };
+  };
+
+  const flexChildStyle: React.CSSProperties | undefined = isFlex
+    ? { flex: d.flexDirection === "row" ? "1 1 220px" : "0 0 auto", width: d.flexDirection === "column" ? "100%" : undefined }
+    : undefined;
+
   const filteredItems =
     activeCategoryId === "all"
       ? items
@@ -277,17 +322,101 @@ export function BlockRenderer({
             </div>
           </div>
         )}
+        {block.type === "navbar" && (
+          <header
+            className="sc-layout"
+            style={
+              d.displayMode === "auto"
+                ? {
+                    display: "flex",
+                    flexDirection: "row",
+                    flexWrap: "wrap",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: `${d.gap}px`,
+                  }
+                : getLayoutStyle(`repeat(${effectiveCols}, minmax(0, 1fr))`)
+            }
+          >
+            <InlineEditableText
+              as="span"
+              value={text("brand")}
+              onChange={(v) => onFieldChange("brand", v)}
+              isBlockSelected={isSelected}
+              onEditingChange={onEditingChange}
+              className="text-[17px] font-bold tracking-tight shrink-0"
+              style={{ fontFamily: headingFamily }}
+            />
+            <nav
+              aria-label="Навигация сайта"
+              className="flex flex-wrap items-center gap-4 text-[13px] font-bold"
+            >
+              {[1, 2, 3, 4].map((idx) => {
+                const lbl = text(`link${idx}Label`);
+                if (!lbl) return null;
+                return (
+                  <InlineEditableText
+                    key={idx}
+                    as="span"
+                    value={lbl}
+                    onChange={(v) => onFieldChange(`link${idx}Label`, v)}
+                    isBlockSelected={isSelected}
+                    onEditingChange={onEditingChange}
+                    className="opacity-80 hover:opacity-100 whitespace-nowrap"
+                  />
+                );
+              })}
+            </nav>
+            <div className="flex items-center gap-2 shrink-0">
+              <span
+                className="inline-flex border rounded-[4px] overflow-hidden text-[10px] font-mono"
+                style={{ borderColor: `${d.textColor}2b` }}
+              >
+                <span
+                  className="px-2 py-1 font-bold"
+                  style={
+                    locale === "ru"
+                      ? { backgroundColor: d.accentColor, color: "#fffdfb" }
+                      : { opacity: 0.7 }
+                  }
+                >
+                  RU
+                </span>
+                <span
+                  className="px-2 py-1 font-bold"
+                  style={
+                    locale === "uz"
+                      ? { backgroundColor: d.accentColor, color: "#fffdfb" }
+                      : { opacity: 0.7 }
+                  }
+                >
+                  UZ
+                </span>
+              </span>
+              {text("ctaLabel") && (
+                <span
+                  className="sc-btn whitespace-nowrap"
+                  style={{ ...buttonStyle, padding: "8px 14px", fontSize: "12px" }}
+                >
+                  {text("ctaLabel")}
+                </span>
+              )}
+            </div>
+          </header>
+        )}
+
         {block.type === "hero" && (
           <div
-            className="grid items-center"
-            style={{
-              gridTemplateColumns: isStacked ? "1fr" : "minmax(0, 1.12fr) minmax(0, 0.88fr)",
-              gap: `${d.gap + 12}px`,
-            }}
+            className="sc-layout"
+            style={getLayoutStyle(
+              isStacked ? "1fr" : "minmax(0, 1.12fr) minmax(0, 0.88fr)",
+              { gap: `${d.gap + 12}px` },
+            )}
           >
             <div
               className="flex flex-col gap-4"
               style={{
+                ...flexChildStyle,
                 alignItems,
                 textAlign,
                 order: !isStacked && d.layoutMode === "media-left" ? 2 : 1,
@@ -333,6 +462,7 @@ export function BlockRenderer({
             {block.media?.image && (
               <div
                 style={{
+                  ...flexChildStyle,
                   order: !isStacked && d.layoutMode === "media-left" ? 1 : 2,
                   borderRadius: d.cardRadius === 9999 ? "9999px" : `${d.cardRadius}px`,
                   overflow: "hidden",
@@ -353,16 +483,15 @@ export function BlockRenderer({
 
         {block.type === "split" && (
           <div
-            className="grid items-center"
-            style={{
-              gridTemplateColumns: isStacked ? "1fr" : "1fr 1fr",
+            className="sc-layout"
+            style={getLayoutStyle(isStacked ? "1fr" : "1fr 1fr", {
               gap: `${d.gap + 12}px`,
-            }}
+            })}
           >
             {block.media?.image && (
               <figure
                 className="m-0"
-                style={{ order: !isStacked && d.layoutMode === "media-left" ? 1 : 2 }}
+                style={{ ...flexChildStyle, order: !isStacked && d.layoutMode === "media-left" ? 1 : 2 }}
               >
                 <img
                   src={block.media.image}
@@ -447,11 +576,8 @@ export function BlockRenderer({
               />
             </div>
             <div
-              className="sc-grid grid"
-              style={{
-                gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
-                gap: `${d.gap}px`,
-              }}
+              className="sc-layout sc-grid"
+              style={getLayoutStyle(`repeat(${effectiveCols}, minmax(0, 1fr))`)}
             >
               {[1, 2, 3, 4].map((idx) => {
                 const titleKey = `item${idx}Title`;
@@ -463,6 +589,7 @@ export function BlockRenderer({
                     className="sc-card p-5 flex flex-col gap-2"
                     style={{
                       ...cardStyle,
+                      ...flexChildStyle,
                       backgroundColor: isDarkSurface ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.7)",
                     }}
                   >
@@ -506,15 +633,13 @@ export function BlockRenderer({
               style={{ ...headingStyle, fontSize: `${Math.min(d.headingSize, 32)}px`, textAlign }}
             />
             <div
-              className="grid border-t pt-6"
-              style={{
+              className="sc-layout border-t pt-6"
+              style={getLayoutStyle(`repeat(${effectiveCols}, minmax(0, 1fr))`, {
                 borderColor: `${d.textColor}24`,
-                gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
-                gap: `${d.gap}px`,
-              }}
+              })}
             >
               {[1, 2, 3].map((idx) => (
-                <div key={idx} className="flex flex-col gap-1" style={{ textAlign }}>
+                <div key={idx} className="flex flex-col gap-1" style={{ ...flexChildStyle, textAlign }}>
                   <InlineEditableText
                     as="span"
                     value={text(`metric${idx}Value`)}
@@ -557,11 +682,10 @@ export function BlockRenderer({
               />
             </div>
             <div
-              className="grid"
-              style={{
-                gridTemplateColumns: breakpoint === "mobile" ? "1fr" : "repeat(2, minmax(0, 1fr))",
-                gap: `${d.gap}px`,
-              }}
+              className="sc-layout"
+              style={getLayoutStyle(
+                breakpoint === "mobile" ? "1fr" : "repeat(2, minmax(0, 1fr))",
+              )}
             >
               {[1, 2].map((idx) => (
                 <div
@@ -569,6 +693,7 @@ export function BlockRenderer({
                   className="p-6 flex flex-col justify-between gap-5"
                   style={{
                     ...cardStyle,
+                    ...flexChildStyle,
                     borderColor: idx === 2 ? d.accentColor : `${d.textColor}22`,
                     borderWidth: idx === 2 ? "2px" : "1px",
                   }}
@@ -681,11 +806,8 @@ export function BlockRenderer({
             </div>
 
             <div
-              className="sc-grid grid"
-              style={{
-                gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
-                gap: `${d.gap}px`,
-              }}
+              className="sc-layout sc-grid"
+              style={getLayoutStyle(`repeat(${effectiveCols}, minmax(0, 1fr))`)}
             >
               {filteredItems.map((item) => {
                 const cat = categories.find((x) => x.id === item.categoryId);
@@ -695,6 +817,7 @@ export function BlockRenderer({
                     className="sc-card overflow-hidden flex flex-col"
                     style={{
                       ...cardStyle,
+                      ...flexChildStyle,
                       backgroundColor: isDarkSurface ? "rgba(255,255,255,0.04)" : "#ffffff",
                     }}
                   >
@@ -820,7 +943,20 @@ export function BlockRenderer({
         )}
 
         {block.type === "footer" && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div
+            className="sc-layout"
+            style={
+              d.displayMode === "auto"
+                ? {
+                    display: "flex",
+                    flexWrap: "wrap",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: `${d.gap}px`,
+                  }
+                : getLayoutStyle(`repeat(${effectiveCols}, minmax(0, 1fr))`)
+            }
+          >
             <div className="space-y-1">
               <div className="text-[16px] font-bold" style={{ fontFamily: headingFamily }}>
                 {text("brand")}

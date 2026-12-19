@@ -86,6 +86,16 @@ function BlockWireframe({ type }: { type: Exclude<BlockType, "chrome"> }) {
       className="w-[68px] h-[38px] shrink-0 rounded-[3px] border border-[var(--studio-border-strong)] bg-[#141312]"
       aria-hidden="true"
     >
+      {type === "navbar" && (
+        <>
+          <rect x="4" y="13" width="60" height="12" fill="#242220" stroke="#433f3a" />
+          <rect x="8" y="17.5" width="12" height="3" fill="#ede9e3" />
+          <rect x="25" y="18" width="6" height="2" fill="#78716c" />
+          <rect x="33" y="18" width="6" height="2" fill="#78716c" />
+          <rect x="41" y="18" width="6" height="2" fill="#78716c" />
+          <rect x="51" y="16.5" width="9" height="5" fill="#d95d39" />
+        </>
+      )}
       {type === "hero" && (
         <>
           <rect x="6" y="8" width="26" height="4" fill="#ede9e3" />

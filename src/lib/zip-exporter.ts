@@ -175,7 +175,31 @@ function renderBlockHtml(
 
   let inner = "";
 
-  if (block.type === "chrome" && block.chromeMeta) {
+  if (block.type === "navbar") {
+    const brand = getText(block, "brand");
+    const cta = getText(block, "ctaLabel");
+    const ctaHref = block.content.ru?.ctaHref || "#contact";
+    const links = [1, 2, 3, 4]
+      .map((i) => {
+        const lbl = getText(block, `link${i}Label`);
+        const href = block.content.ru?.[`link${i}Href`] || "#";
+        if (!lbl.ru) return "";
+        return `<a href="${escapeHtml(href)}" ${i18nAttrs(lbl.ru, lbl.uz)}>${escapeHtml(lbl.ru)}</a>`;
+      })
+      .join("");
+
+    inner = `<header class="sc-layout sc-navbar-inner">
+      <a class="sc-brand" href="${prefix}index.html" ${i18nAttrs(brand.ru, brand.uz)}>${escapeHtml(brand.ru)}</a>
+      <nav class="sc-nav">${links}</nav>
+      <div class="sc-navbar-actions">
+        <div class="sc-lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-btn="ru" class="active">RU</button>
+          <button type="button" data-lang-btn="uz">UZ</button>
+        </div>
+        ${cta.ru ? `<a class="sc-btn sc-btn-sm" href="${escapeHtml(ctaHref)}" ${i18nAttrs(cta.ru, cta.uz)}>${escapeHtml(cta.ru)}</a>` : ""}
+      </div>
+    </header>`;
+  } else if (block.type === "chrome" && block.chromeMeta) {
     const scopeId = `sc-chrome-${block.id.replace(/[^a-zA-Z0-9_-]/g, "")}`;
     const cls = block.chromeMeta.adaptToPalette ? ' class="sc-adapt-palette"' : "";
     const chromeHtml = injectChromeI18nAndAssets(
@@ -211,7 +235,7 @@ function renderBlockHtml(
       ? `<div class="sc-hero-media"><img class="sc-card" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(block.media?.imageAlt?.ru ?? title.ru)}" width="960" height="640" fetchpriority="high" /></div>`
       : "";
 
-    inner = `<div class="sc-split ${stacked ? "sc-stacked" : ""}">${mediaFirst ? imgCol + textCol : textCol + imgCol}</div>`;
+    inner = `<div class="sc-layout sc-split ${stacked ? "sc-stacked" : ""}">${mediaFirst ? imgCol + textCol : textCol + imgCol}</div>`;
   } else if (block.type === "split") {
     const eyebrow = getText(block, "eyebrow");
     const title = getText(block, "title");
@@ -255,7 +279,7 @@ function renderBlockHtml(
       ${eyebrow.ru ? `<span class="sc-eyebrow" ${i18nAttrs(eyebrow.ru, eyebrow.uz)}>${escapeHtml(eyebrow.ru)}</span>` : ""}
       <h2 class="sc-heading" ${i18nAttrs(title.ru, title.uz)}>${escapeHtml(title.ru)}</h2>
     </div>
-    <div class="sc-grid">${cards}</div>`;
+    <div class="sc-layout sc-grid">${cards}</div>`;
   } else if (block.type === "metrics") {
     const title = getText(block, "title");
     const metrics = [1, 2, 3]
@@ -270,7 +294,7 @@ function renderBlockHtml(
       .join("");
 
     inner = `<h2 class="sc-heading" style="text-align:${block.design.horizontalAlign}" ${i18nAttrs(title.ru, title.uz)}>${escapeHtml(title.ru)}</h2>
-    <div class="sc-grid sc-metrics-row">${metrics}</div>`;
+    <div class="sc-layout sc-grid sc-metrics-row">${metrics}</div>`;
   } else if (block.type === "pricing") {
     const eyebrow = getText(block, "eyebrow");
     const title = getText(block, "title");
@@ -294,7 +318,7 @@ function renderBlockHtml(
       ${eyebrow.ru ? `<span class="sc-eyebrow" ${i18nAttrs(eyebrow.ru, eyebrow.uz)}>${escapeHtml(eyebrow.ru)}</span>` : ""}
       <h2 class="sc-heading" ${i18nAttrs(title.ru, title.uz)}>${escapeHtml(title.ru)}</h2>
     </div>
-    <div class="sc-grid sc-grid-2">${plans}</div>`;
+    <div class="sc-layout sc-grid sc-grid-2">${plans}</div>`;
   } else if (block.type === "feed") {
     const eyebrow = getText(block, "eyebrow");
     const title = getText(block, "title");
@@ -344,7 +368,7 @@ function renderBlockHtml(
       ${subtitle.ru ? `<p class="sc-lead" ${i18nAttrs(subtitle.ru, subtitle.uz)}>${escapeHtml(subtitle.ru)}</p>` : ""}
     </div>
     <div class="sc-filters" data-feed-group>${filterButtons}</div>
-    <div class="sc-grid">${cards}</div>`;
+    <div class="sc-layout sc-grid">${cards}</div>`;
   } else if (block.type === "cta") {
     const eyebrow = getText(block, "eyebrow");
     const title = getText(block, "title");
@@ -375,7 +399,7 @@ function renderBlockHtml(
     const phone = getText(block, "phone");
     const email = getText(block, "email");
     const copyright = getText(block, "copyright");
-    inner = `<div class="sc-footer">
+    inner = `<div class="sc-layout sc-footer">
       <div>
         <strong ${i18nAttrs(brand.ru, brand.uz)}>${escapeHtml(brand.ru)}</strong>
         <p ${i18nAttrs(address.ru, address.uz)}>${escapeHtml(address.ru)}</p>
@@ -400,6 +424,7 @@ function buildPageShell(
   activeSlug: string,
   bodyHtml: string,
   prefix: string,
+  hasNavbarBlock = false,
 ): string {
   const navLinks = project.pages
     .map((p) => {
@@ -407,6 +432,19 @@ function buildPageShell(
       return `<a href="${prefix}${escapeHtml(p.slug)}.html"${active} ${i18nAttrs(p.title.ru, p.title.uz)}>${escapeHtml(p.title.ru)}</a>`;
     })
     .join("");
+
+  const fallbackHeader = hasNavbarBlock
+    ? ""
+    : `<header class="sc-site-header">
+    <div class="sc-site-header-inner">
+      <a class="sc-brand" href="${prefix}index.html" ${i18nAttrs(project.name.ru, project.name.uz)}>${escapeHtml(project.name.ru)}</a>
+      <nav class="sc-nav">${navLinks}</nav>
+      <div class="sc-lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang-btn="ru" class="active">RU</button>
+        <button type="button" data-lang-btn="uz">UZ</button>
+      </div>
+    </div>
+  </header>`;
 
   return `<!doctype html>
 <html lang="ru">
@@ -417,16 +455,7 @@ function buildPageShell(
   <link rel="stylesheet" href="${prefix}styles.css" />
 </head>
 <body>
-  <header class="sc-site-header">
-    <div class="sc-site-header-inner">
-      <a class="sc-brand" href="${prefix}index.html" ${i18nAttrs(project.name.ru, project.name.uz)}>${escapeHtml(project.name.ru)}</a>
-      <nav class="sc-nav">${navLinks}</nav>
-      <div class="sc-lang-switch" role="group" aria-label="Language">
-        <button type="button" data-lang-btn="ru" class="active">RU</button>
-        <button type="button" data-lang-btn="uz">UZ</button>
-      </div>
-    </div>
-  </header>
+  ${fallbackHeader}
   <main>${bodyHtml}</main>
   <script src="${prefix}app.js" defer></script>
 </body>
@@ -449,6 +478,9 @@ a { color: inherit; }
 .sc-lang-switch button { border: 0; background: transparent; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
 .sc-lang-switch button.active { background: ${project.brand.accent}; color: #fffdfb; }
 
+.sc-navbar-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+.sc-navbar-actions { display: flex; align-items: center; gap: 10px; }
+.sc-btn-sm { padding: 7px 14px; font-size: 12px; }
 .sc-section { position: relative; display: flex; flex-direction: column; overflow: hidden; }
 .sc-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
 .sc-bg-overlay { position: absolute; inset: 0; background: #0e0d0c; opacity: 0.45; z-index: 1; }
@@ -612,10 +644,11 @@ export async function buildSiteZipBundle(
 
   // 4. Генерация HTML-страниц
   for (const page of bundle.project.pages as SitePage[]) {
+    const hasNavbar = page.blocks.some((b) => b.type === "navbar" && !b.hidden);
     const bodyHtml = page.blocks
       .map((blk) => renderBlockHtml(blk, bundle.categories, bundle.items, assetMap, ""))
       .join("\n");
-    const html = buildPageShell(bundle.project, page.title, page.slug, bodyHtml, "");
+    const html = buildPageShell(bundle.project, page.title, page.slug, bodyHtml, "", hasNavbar);
     const file = `${page.slug}.html`;
     zip.file(file, html);
     addedFiles.unshift(file);

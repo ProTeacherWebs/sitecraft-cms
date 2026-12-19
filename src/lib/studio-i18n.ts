@@ -90,6 +90,20 @@ export const STUDIO_COPY: Record<
       alignOptions: { left: string; center: string; right: string };
       vAlignOptions: { start: string; center: string; end: string };
       layoutOptions: { "text-left": string; "media-left": string; stacked: string };
+      displayModeLabel: string;
+      displayOptions: { auto: string; flex: string; grid: string };
+      flexDirectionLabel: string;
+      flexDirOptions: { row: string; column: string };
+      flexWrapLabel: string;
+      flexWrapOptions: { wrap: string; nowrap: string };
+      justifyLabel: string;
+      justifyOptions: {
+        "flex-start": string;
+        center: string;
+        "flex-end": string;
+        "space-between": string;
+        "space-around": string;
+      };
       themeOptions: { light: string; muted: string; dark: string; brand: string; custom: string };
       shadowOptions: { none: string; sm: string; md: string; lg: string; xl: string };
       fontOptions: { auto: string; sans: string; serif: string; mono: string };
@@ -333,6 +347,20 @@ export const STUDIO_COPY: Record<
       alignOptions: { left: "Слева", center: "Центр", right: "Справа" },
       vAlignOptions: { start: "Верх", center: "Центр", end: "Низ" },
       layoutOptions: { "text-left": "Текст слева", "media-left": "Медиа слева", stacked: "Столбцом" },
+      displayModeLabel: "Модель раскладки",
+      displayOptions: { auto: "Авто", flex: "Flex", grid: "Grid" },
+      flexDirectionLabel: "Направление Flex",
+      flexDirOptions: { row: "Строка", column: "Столбец" },
+      flexWrapLabel: "Перенос Flex",
+      flexWrapOptions: { wrap: "Перенос", nowrap: "В 1 линию" },
+      justifyLabel: "Выравнивание (justify)",
+      justifyOptions: {
+        "flex-start": "Старт",
+        center: "Центр",
+        "flex-end": "Конец",
+        "space-between": "Между",
+        "space-around": "Вокруг",
+      },
       themeOptions: { light: "Светлая", muted: "Мягкая", dark: "Тёмная", brand: "Бренд", custom: "Своя" },
       shadowOptions: { none: "Нет", sm: "S", md: "M", lg: "L", xl: "XL" },
       fontOptions: { auto: "Авто", sans: "Sans", serif: "Serif", mono: "Mono" },
@@ -578,6 +606,20 @@ export const STUDIO_COPY: Record<
       alignOptions: { left: "Chap", center: "Markaz", right: "O'ng" },
       vAlignOptions: { start: "Yuqori", center: "Markaz", end: "Pastki" },
       layoutOptions: { "text-left": "Matn chapda", "media-left": "Media chapda", stacked: "Ustun" },
+      displayModeLabel: "Joylashuv modeli",
+      displayOptions: { auto: "Avto", flex: "Flex", grid: "Grid" },
+      flexDirectionLabel: "Flex yo'nalishi",
+      flexDirOptions: { row: "Qator", column: "Ustun" },
+      flexWrapLabel: "Flex o'rash",
+      flexWrapOptions: { wrap: "O'rash", nowrap: "1 qatorda" },
+      justifyLabel: "Tekislash (justify)",
+      justifyOptions: {
+        "flex-start": "Boshi",
+        center: "Markaz",
+        "flex-end": "Oxiri",
+        "space-between": "Orada",
+        "space-around": "Atrofda",
+      },
       themeOptions: { light: "Yorug'", muted: "Yumshoq", dark: "To'q", brand: "Brend", custom: "Maxsus" },
       shadowOptions: { none: "Yo'q", sm: "S", md: "M", lg: "L", xl: "XL" },
       fontOptions: { auto: "Avto", sans: "Sans", serif: "Serif", mono: "Mono" },
@@ -723,6 +765,14 @@ export const FIELD_LABELS: Record<string, { ru: string; uz: string; multiline?: 
   ctaLabel: { ru: "Текст кнопки", uz: "Tugma matni" },
   ctaSecondary: { ru: "Вторая кнопка", uz: "Ikkinchi tugma" },
   ctaHref: { ru: "Ссылка кнопки", uz: "Tugma havolasi" },
+  link1Label: { ru: "Ссылка 1: текст", uz: "1-havola: matn" },
+  link1Href: { ru: "Ссылка 1: URL", uz: "1-havola: URL" },
+  link2Label: { ru: "Ссылка 2: текст", uz: "2-havola: matn" },
+  link2Href: { ru: "Ссылка 2: URL", uz: "2-havola: URL" },
+  link3Label: { ru: "Ссылка 3: текст", uz: "3-havola: matn" },
+  link3Href: { ru: "Ссылка 3: URL", uz: "3-havola: URL" },
+  link4Label: { ru: "Ссылка 4: текст", uz: "4-havola: matn" },
+  link4Href: { ru: "Ссылка 4: URL", uz: "4-havola: URL" },
   body: { ru: "Основной текст", uz: "Asosiy matn", multiline: true },
   caption: { ru: "Подпись к фото", uz: "Rasm osti yozuvi" },
   note: { ru: "Примечание", uz: "Izoh" },

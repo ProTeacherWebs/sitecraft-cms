@@ -44,6 +44,9 @@ test.describe.serial("SiteCraft Studio end-to-end", () => {
     await page.goto("/");
     await expect(page.getByTestId("canvas-frame")).toBeVisible();
 
+    // Проверяем наличие блока навигации в шаблоне по умолчанию
+    await expect(page.locator('[data-block-id="shop-navbar"]')).toBeVisible();
+
     // Прокрутка холста колёсиком мыши
     const canvasScroll = page.getByTestId("canvas-scroll");
     const box = await canvasScroll.boundingBox();
@@ -98,6 +101,17 @@ test.describe.serial("SiteCraft Studio end-to-end", () => {
 
     const desktopWidth = await hero.evaluate((el) => el.style.width);
     expect(desktopWidth).toBe("92%");
+
+    // Проверяем ручное переключение Flex / Grid
+    await page.getByTestId("design-display-flex").click();
+    await page.getByTestId("design-flex-column").click();
+    const heroLayout = hero.locator(".sc-layout").first();
+    expect(await heroLayout.evaluate((el) => el.style.display)).toBe("flex");
+    expect(await heroLayout.evaluate((el) => el.style.flexDirection)).toBe("column");
+
+    await page.getByTestId("design-display-grid").click();
+    await page.getByTestId("design-cols-2").click();
+    expect(await heroLayout.evaluate((el) => el.style.display)).toBe("grid");
 
     // Проверяем DevTools-подсветку gap и padding-top на макете
     await page.getByTestId("design-gap-num").focus();
@@ -298,6 +312,7 @@ test.describe.serial("SiteCraft Studio end-to-end", () => {
     expect(stylesCss).toContain("radial-gradient");
     expect(stylesCss).toContain("15%");
     expect(stylesCss).toContain("85%");
+    expect(stylesCss).toContain(".sc-layout");
     expect(stylesCss).toContain("bg-indigo-600");
     expect(stylesCss).toContain(".sc-adapt-palette");
 
@@ -306,6 +321,7 @@ test.describe.serial("SiteCraft Studio end-to-end", () => {
     expect(appJs).toContain("data-feed-filter");
 
     const indexHtml = await zip.file("index.html")!.async("string");
+    expect(indexHtml).toContain('data-block-type="navbar"');
     expect(indexHtml).toContain("assets/");
     expect(indexHtml).not.toContain("/api/media/file/");
     expect(indexHtml).not.toContain("<script>window.__xss");

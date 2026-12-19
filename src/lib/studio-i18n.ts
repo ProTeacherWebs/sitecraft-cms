@@ -200,6 +200,11 @@ export const STUDIO_COPY: Record<
       localeReady: string;
       localeMissing: string;
       fileListTitle: string;
+      downloadBtn: string;
+      downloading: string;
+      downloadedOk: string;
+      downloadError: string;
+      close: string;
     };
   }
 > = {
@@ -417,15 +422,20 @@ export const STUDIO_COPY: Record<
       error: "Ошибка БД",
     },
     exportPreview: {
-      title: "Подготовка к экспорту ZIP",
+      title: "Экспорт автономного ZIP-сайта",
       subtitle:
-        "Сводка готовности активного проекта. Сборка и скачивание автономного архива подключаются на Шаге 6.",
+        "Готовый многостраничный архив с перенесёнными .webp-изображениями, адаптивными @media, скомпилированным Tailwind и живым переключателем RU / UZ без бэкенда.",
       pagesCount: "Страниц",
       blocksCount: "Блоков",
       itemsCount: "Записей CMS",
       localeReady: "Перевод RU / UZ заполнен",
       localeMissing: "Есть незаполненные поля",
-      fileListTitle: "Планируемые файлы архива",
+      fileListTitle: "Файлы в архиве",
+      downloadBtn: "Скачать ZIP-архив",
+      downloading: "Сборка архива...",
+      downloadedOk: "ZIP-архив собран и скачан.",
+      downloadError: "Не удалось скачать ZIP-архив.",
+      close: "Закрыть",
     },
   },
   uz: {
@@ -642,15 +652,20 @@ export const STUDIO_COPY: Record<
       error: "DB xatosi",
     },
     exportPreview: {
-      title: "ZIP eksportga tayyorgarlik",
+      title: "Avtonom ZIP sayt eksporti",
       subtitle:
-        "Faol loyiha tayyorlik xulosasi. Avtonom arxivni yig'ish va yuklab olish 6-bosqichda ulanadi.",
+        "Barcha .webp rasmlar, moslashuvchan @media, kompilyatsiya qilingan Tailwind va serversiz RU / UZ almashtirgichli tayyor arxiv.",
       pagesCount: "Sahifalar",
       blocksCount: "Bloklar",
       itemsCount: "CMS yozuvlari",
       localeReady: "RU / UZ tarjima to'liq",
       localeMissing: "Bo'sh maydonlar mavjud",
-      fileListTitle: "Rejalashtirilgan arxiv fayllari",
+      fileListTitle: "Arxivdagi fayllar",
+      downloadBtn: "ZIP arxivni yuklash",
+      downloading: "Arxiv yig'ilmoqda...",
+      downloadedOk: "ZIP arxiv tayyor va yuklandi.",
+      downloadError: "ZIP arxivni yuklab bo'lmadi.",
+      close: "Yopish",
     },
   },
 };

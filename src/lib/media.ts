@@ -3,6 +3,9 @@ import path from "node:path";
 import sharp from "sharp";
 import type { MediaAsset } from "@/types/sitecraft";
 
+// Отключаем внутренний файловый кэш libvips/sharp, чтобы на Windows не возникал EBUSY при удалении файла
+sharp.cache(false);
+
 export const UPLOADS_DIR = path.resolve(process.cwd(), "public", "uploads");
 export const MAX_MEDIA_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 

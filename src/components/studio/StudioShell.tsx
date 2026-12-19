@@ -34,6 +34,7 @@ import { SectionOverview } from "@/components/studio/SectionOverview";
 import { MediaLibraryView } from "@/components/studio/MediaLibraryView";
 import { MiniCmsView } from "@/components/studio/MiniCmsView";
 import { DesignPromptDrawer } from "@/components/studio/DesignPromptDrawer";
+import { ExportModal } from "@/components/studio/ExportModal";
 
 interface HistoryState {
   past: SiteProject[];
@@ -73,6 +74,7 @@ export function StudioShell() {
   const [promptDrawerBlock, setPromptDrawerBlock] = useState<CustomChromeBlock | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiStatus, setAiStatus] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
   const hydratedRef = useRef(false);
   const skipNextSaveRef = useRef(false);
   const flashTimerRef = useRef<number | null>(null);
@@ -654,7 +656,7 @@ export function StudioShell() {
         canRedo={history.future.length > 0}
         onUndo={handleUndo}
         onRedo={handleRedo}
-        onOpenExport={() => setActiveSection("export")}
+        onOpenExport={() => setExportOpen(true)}
         ruComplete={ruComplete}
         uzComplete={uzComplete}
         syncState={syncState}
@@ -664,7 +666,13 @@ export function StudioShell() {
         <NavRail
           locale={locale}
           activeSection={activeSection}
-          onSelect={setActiveSection}
+          onSelect={(section) => {
+            if (section === "export") {
+              setExportOpen(true);
+            } else {
+              setActiveSection(section);
+            }
+          }}
         />
 
         {activeSection === "editor" ? (
@@ -790,6 +798,15 @@ export function StudioShell() {
         locale={locale}
         block={promptDrawerBlock}
         onClose={() => setPromptDrawerBlock(null)}
+      />
+
+      <ExportModal
+        open={exportOpen}
+        locale={locale}
+        project={project}
+        categories={categories}
+        items={items}
+        onClose={() => setExportOpen(false)}
       />
     </div>
   );

@@ -129,6 +129,37 @@ export const STUDIO_COPY: Record<
       colStatus: string;
       allCategories: string;
       empty: string;
+      searchPlaceholder: string;
+      addProduct: string;
+      addArticle: string;
+      catPlaceholderRu: string;
+      catPlaceholderUz: string;
+      addCategory: string;
+      deleteCategory: string;
+      editItem: string;
+      newItem: string;
+      fieldTitle: string;
+      fieldSlug: string;
+      fieldCategory: string;
+      noCategory: string;
+      fieldPrice: string;
+      fieldBadge: string;
+      fieldDate: string;
+      fieldImage: string;
+      fieldExcerpt: string;
+      fieldBody: string;
+      save: string;
+      saving: string;
+      cancel: string;
+      deleteItem: string;
+      aiTranslate: string;
+      aiTranslating: string;
+    };
+    ai: {
+      translateBlock: string;
+      translatePage: string;
+      busy: string;
+      okPrefix: string;
     };
     mediaPreview: {
       title: string;
@@ -314,7 +345,7 @@ export const STUDIO_COPY: Record<
       titleArticles: "Мини-CMS: статьи и публикации",
       titleProducts: "Мини-CMS: товары каталога (UZS)",
       subtitle:
-        "Обзор записей активного шаблона. Создание, редактирование в шторке 560px и сохранение в SQLite подключаются на Шаге 5.",
+        "Управление категориями и записями на RU/UZ. Все изменения мгновенно отображаются в блоке ленты на холсте и сохраняются в SQLite.",
       colTitle: "Название",
       colCategory: "Категория",
       colPrice: "Цена (UZS)",
@@ -322,6 +353,37 @@ export const STUDIO_COPY: Record<
       colStatus: "Языки",
       allCategories: "Все",
       empty: "Записи отсутствуют.",
+      searchPlaceholder: "Поиск по названию...",
+      addProduct: "Новый товар",
+      addArticle: "Новая статья",
+      catPlaceholderRu: "Категория (RU)",
+      catPlaceholderUz: "Kategoriya (UZ)",
+      addCategory: "Категория",
+      deleteCategory: "Удалить категорию",
+      editItem: "Редактирование записи",
+      newItem: "Новая запись",
+      fieldTitle: "Название",
+      fieldSlug: "Slug (URL)",
+      fieldCategory: "Категория",
+      noCategory: "Без категории",
+      fieldPrice: "Цена (UZS)",
+      fieldBadge: "Бейдж (напр. В наличии)",
+      fieldDate: "Дата публикации",
+      fieldImage: "Фотография",
+      fieldExcerpt: "Краткое описание",
+      fieldBody: "Полный текст",
+      save: "Сохранить",
+      saving: "Сохранение...",
+      cancel: "Отмена",
+      deleteItem: "Удалить запись",
+      aiTranslate: "Перевести ИИ (RU ↔ UZ)",
+      aiTranslating: "Перевод...",
+    },
+    ai: {
+      translateBlock: "ИИ-перевод блока",
+      translatePage: "Вся страница",
+      busy: "Перевод...",
+      okPrefix: "Переведено через",
     },
     mediaPreview: {
       title: "Медиабиблиотека",
@@ -508,7 +570,7 @@ export const STUDIO_COPY: Record<
       titleArticles: "Mini-CMS: maqolalar va nashrlar",
       titleProducts: "Mini-CMS: katalog tovarlari (UZS)",
       subtitle:
-        "Faol shablon yozuvlari ko'rinishi. Yaratish, 560px oynada tahrirlash va SQLite saqlash 5-bosqichda ulanadi.",
+        "Kategoriyalar va RU/UZ yozuvlarini boshqarish. O'zgarishlar darhol xolstdagi lenta blokida aks etadi va SQLite'ga saqlanadi.",
       colTitle: "Nomi",
       colCategory: "Kategoriya",
       colPrice: "Narx (UZS)",
@@ -516,6 +578,37 @@ export const STUDIO_COPY: Record<
       colStatus: "Tillar",
       allCategories: "Barchasi",
       empty: "Yozuvlar mavjud emas.",
+      searchPlaceholder: "Nomi bo'yicha qidirish...",
+      addProduct: "Yangi tovar",
+      addArticle: "Yangi maqola",
+      catPlaceholderRu: "Kategoriya (RU)",
+      catPlaceholderUz: "Kategoriya (UZ)",
+      addCategory: "Kategoriya",
+      deleteCategory: "Kategoriyani o'chirish",
+      editItem: "Yozuvni tahrirlash",
+      newItem: "Yangi yozuv",
+      fieldTitle: "Nomi",
+      fieldSlug: "Slug (URL)",
+      fieldCategory: "Kategoriya",
+      noCategory: "Kategoriyasiz",
+      fieldPrice: "Narx (UZS)",
+      fieldBadge: "Yorliq (masalan, Mavjud)",
+      fieldDate: "Nashr sanasi",
+      fieldImage: "Rasm",
+      fieldExcerpt: "Qisqa tavsif",
+      fieldBody: "To'liq matn",
+      save: "Saqlash",
+      saving: "Saqlanmoqda...",
+      cancel: "Bekor qilish",
+      deleteItem: "Yozuvni o'chirish",
+      aiTranslate: "AI tarjima (RU ↔ UZ)",
+      aiTranslating: "Tarjima...",
+    },
+    ai: {
+      translateBlock: "Blok AI tarjimasi",
+      translatePage: "Butun sahifa",
+      busy: "Tarjima...",
+      okPrefix: "Tarjima qilindi:",
     },
     mediaPreview: {
       title: "Media kutubxona",

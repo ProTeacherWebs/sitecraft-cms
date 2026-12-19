@@ -32,6 +32,7 @@ import { CanvasViewport } from "@/components/studio/CanvasViewport";
 import { RightInspector } from "@/components/studio/RightInspector";
 import { SectionOverview } from "@/components/studio/SectionOverview";
 import { MediaLibraryView } from "@/components/studio/MediaLibraryView";
+import { MiniCmsView } from "@/components/studio/MiniCmsView";
 import { DesignPromptDrawer } from "@/components/studio/DesignPromptDrawer";
 
 interface HistoryState {
@@ -70,6 +71,8 @@ export function StudioShell() {
   const [customBlocks, setCustomBlocks] = useState<CustomChromeBlock[]>([]);
   const [customLoading, setCustomLoading] = useState(false);
   const [promptDrawerBlock, setPromptDrawerBlock] = useState<CustomChromeBlock | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiStatus, setAiStatus] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const hydratedRef = useRef(false);
   const skipNextSaveRef = useRef(false);
   const flashTimerRef = useRef<number | null>(null);
@@ -375,6 +378,100 @@ export function StudioShell() {
     }, selectedBlockId);
   };
 
+  const handleAiTranslateBlock = async () => {
+    if (!selectedBlock) return;
+    const from: Locale = locale;
+    const to: Locale = locale === "ru" ? "uz" : "ru";
+    setAiBusy(true);
+    setAiStatus(null);
+    try {
+      const res = await fetch("/api/ai/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "fields",
+          from,
+          to,
+          fields: selectedBlock.content[from],
+        }),
+      });
+      const data = (await res.json()) as {
+        fields?: Record<string, string>;
+        provider?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.fields) {
+        setAiStatus({ tone: "error", text: data.error ?? "ИИ-перевод недоступен." });
+        return;
+      }
+      commitProject((draft) => {
+        const page = draft.pages.find((p) => p.id === activePage.id);
+        const blk = page?.blocks.find((b) => b.id === selectedBlock.id);
+        if (!blk) return draft;
+        blk.content[to] = { ...(blk.content[to] ?? {}), ...data.fields };
+        return draft;
+      }, selectedBlock.id);
+      setLocale(to);
+      setAiStatus({
+        tone: "ok",
+        text: `${STUDIO_COPY[locale].ai.okPrefix} ${data.provider ?? "AI"}`,
+      });
+    } catch {
+      setAiStatus({ tone: "error", text: "Сетевая ошибка при запросе ИИ-перевода." });
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
+  const handleAiTranslatePage = async () => {
+    const from: Locale = locale;
+    const to: Locale = locale === "ru" ? "uz" : "ru";
+    setAiBusy(true);
+    setAiStatus(null);
+    try {
+      const res = await fetch("/api/ai/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "page",
+          from,
+          to,
+          blocks: activePage.blocks.map((b) => ({ id: b.id, fields: b.content[from] })),
+        }),
+      });
+      const data = (await res.json()) as {
+        blocks?: Array<{ id: string; fields: Record<string, string> }>;
+        provider?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.blocks) {
+        setAiStatus({ tone: "error", text: data.error ?? "ИИ-перевод недоступен." });
+        return;
+      }
+      const map = new Map(data.blocks.map((b) => [b.id, b.fields]));
+      commitProject((draft) => {
+        const page = draft.pages.find((p) => p.id === activePage.id);
+        if (!page) return draft;
+        for (const blk of page.blocks) {
+          const translated = map.get(blk.id);
+          if (translated) {
+            blk.content[to] = { ...(blk.content[to] ?? {}), ...translated };
+          }
+        }
+        return draft;
+      }, selectedBlockId);
+      setLocale(to);
+      setAiStatus({
+        tone: "ok",
+        text: `${STUDIO_COPY[locale].ai.okPrefix} ${data.provider ?? "AI"}`,
+      });
+    } catch {
+      setAiStatus({ tone: "error", text: "Сетевая ошибка при запросе ИИ-перевода." });
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
   const handleReorderBlocks = (fromIndex: number, toIndex: number) => {
     if (fromIndex === toIndex) return;
     const movedId = activePage.blocks[fromIndex]?.id ?? null;
@@ -637,6 +734,10 @@ export function StudioShell() {
               onResetDesign={handleResetDesign}
               onSpacingHighlightChange={setSpacingHighlight}
               onToggleAdaptPalette={handleToggleAdaptPalette}
+              aiBusy={aiBusy}
+              aiStatus={aiStatus}
+              onAiTranslateBlock={() => void handleAiTranslateBlock()}
+              onAiTranslatePage={() => void handleAiTranslatePage()}
               onOpenBlockPrompt={
                 selectedBlock?.chromeMeta
                   ? () => {
@@ -663,6 +764,15 @@ export function StudioShell() {
               }
             />
           </>
+        ) : activeSection === "cms" ? (
+          <MiniCmsView
+            locale={locale}
+            siteKind={project.siteKind}
+            categories={categories}
+            items={items}
+            onCategoriesChange={setCategories}
+            onItemsChange={setItems}
+          />
         ) : activeSection === "media" ? (
           <MediaLibraryView locale={locale} />
         ) : (

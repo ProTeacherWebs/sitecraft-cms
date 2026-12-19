@@ -40,6 +40,10 @@ interface RightInspectorProps {
   onSpacingHighlightChange: (field: SpacingHighlight) => void;
   onToggleAdaptPalette: (enabled: boolean) => void;
   onOpenBlockPrompt?: () => void;
+  aiBusy: boolean;
+  aiStatus: { tone: "ok" | "error"; text: string } | null;
+  onAiTranslateBlock: () => void;
+  onAiTranslatePage: () => void;
 }
 
 function OverrideDot({
@@ -309,6 +313,10 @@ export function RightInspector({
   onSpacingHighlightChange,
   onToggleAdaptPalette,
   onOpenBlockPrompt,
+  aiBusy,
+  aiStatus,
+  onAiTranslateBlock,
+  onAiTranslatePage,
 }: RightInspectorProps) {
   const t = STUDIO_COPY[locale];
 
@@ -399,6 +407,42 @@ export function RightInspector({
                 {block.label[locale] || block.label.ru}
               </span>
               <span className="font-mono text-[var(--studio-ink-dim)] uppercase">{locale}</span>
+            </div>
+
+            <div className="rounded-[6px] border border-[var(--studio-border)] bg-[var(--studio-bg)] p-2 space-y-1.5">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  data-testid="btn-ai-translate-block"
+                  disabled={aiBusy}
+                  onClick={onAiTranslateBlock}
+                  className="flex-1 h-7 rounded-[4px] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] hover:border-[var(--studio-accent)] text-[11px] font-bold text-[var(--studio-ink)] disabled:opacity-45"
+                >
+                  {aiBusy
+                    ? t.ai.busy
+                    : `${t.ai.translateBlock} (${locale === "ru" ? "RU→UZ" : "UZ→RU"})`}
+                </button>
+                <button
+                  type="button"
+                  data-testid="btn-ai-translate-page"
+                  disabled={aiBusy}
+                  onClick={onAiTranslatePage}
+                  className="h-7 px-2.5 rounded-[4px] border border-[var(--studio-border-strong)] bg-[var(--studio-panel)] hover:bg-[var(--studio-surface-hover)] text-[10px] font-bold text-[var(--studio-ink-muted)] hover:text-[var(--studio-ink)] disabled:opacity-45"
+                >
+                  {t.ai.translatePage}
+                </button>
+              </div>
+              {aiStatus && (
+                <p
+                  className={`text-[10px] leading-snug ${
+                    aiStatus.tone === "ok"
+                      ? "text-[var(--studio-ok)]"
+                      : "text-[var(--studio-warn)]"
+                  }`}
+                >
+                  {aiStatus.text}
+                </p>
+              )}
             </div>
 
             {block.type === "chrome" && block.chromeMeta && (

@@ -43,9 +43,18 @@ export function createDefaultDesign(overrides?: Partial<BlockDesign>): BlockDesi
     surfaceTheme: "light",
     backgroundColor: "#ffffff",
     gradientEnabled: false,
+    gradientType: "linear",
     gradientFrom: "#1f2933",
+    gradientFromPos: 0,
+    gradientMidEnabled: false,
+    gradientMid: "#334155",
+    gradientMidPos: 50,
     gradientTo: "#111827",
+    gradientToPos: 100,
     gradientAngle: 135,
+    gradientRadialShape: "ellipse",
+    gradientRadialPosX: 50,
+    gradientRadialPosY: 50,
     backgroundImage: "",
     backgroundOverlay: 0.45,
     textColor: "#1b1a18",
@@ -65,13 +74,25 @@ export function resolveBlockDesign(
   breakpoint: "desktop" | "tablet" | "mobile",
 ): BlockDesignBase {
   const { responsive, ...base } = design;
-  if (breakpoint === "tablet") {
-    return { ...base, ...(responsive?.tablet ?? {}) };
-  }
-  if (breakpoint === "mobile") {
-    return { ...base, ...(responsive?.tablet ?? {}), ...(responsive?.mobile ?? {}) };
-  }
-  return base;
+  const merged =
+    breakpoint === "tablet"
+      ? { ...base, ...(responsive?.tablet ?? {}) }
+      : breakpoint === "mobile"
+        ? { ...base, ...(responsive?.tablet ?? {}), ...(responsive?.mobile ?? {}) }
+        : base;
+
+  return {
+    ...merged,
+    gradientType: merged.gradientType ?? "linear",
+    gradientFromPos: merged.gradientFromPos ?? 0,
+    gradientMidEnabled: merged.gradientMidEnabled ?? false,
+    gradientMid: merged.gradientMid ?? "#334155",
+    gradientMidPos: merged.gradientMidPos ?? 50,
+    gradientToPos: merged.gradientToPos ?? 100,
+    gradientRadialShape: merged.gradientRadialShape ?? "ellipse",
+    gradientRadialPosX: merged.gradientRadialPosX ?? 50,
+    gradientRadialPosY: merged.gradientRadialPosY ?? 50,
+  };
 }
 
 export function countDesignOverrides(

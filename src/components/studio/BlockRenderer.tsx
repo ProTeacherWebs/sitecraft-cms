@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { formatUzs, resolveBlockDesign } from "@/lib/templates";
 import { applyDataFieldsToHtml } from "@/lib/sanitize-html";
+import { buildGradientCss } from "@/lib/style-generator";
 import {
   buildPaletteAdaptationCss,
   compileTailwindClasses,
@@ -14,6 +15,7 @@ import type {
   CmsItem,
   Locale,
   SiteBrand,
+  SpacingHighlight,
 } from "@/types/sitecraft";
 import { InlineEditableText } from "@/components/studio/InlineEditableText";
 
@@ -25,6 +27,7 @@ interface BlockRendererProps {
   categories: CmsCategory[];
   items: CmsItem[];
   isSelected: boolean;
+  spacingHighlight?: SpacingHighlight;
   onFieldChange: (field: string, value: string) => void;
   onEditingChange?: (editing: boolean) => void;
 }
@@ -52,6 +55,7 @@ export function BlockRenderer({
   categories,
   items,
   isSelected,
+  spacingHighlight = null,
   onFieldChange,
   onEditingChange,
 }: BlockRendererProps) {
@@ -68,7 +72,7 @@ export function BlockRenderer({
   const textAlign = d.horizontalAlign;
 
   const bgValue = d.gradientEnabled
-    ? `linear-gradient(${d.gradientAngle}deg, ${d.gradientFrom}, ${d.gradientTo})`
+    ? buildGradientCss(d)
     : d.backgroundColor;
 
   const sectionStyle: React.CSSProperties = {
@@ -196,6 +200,83 @@ export function BlockRenderer({
       )}
 
       <div className="sc-container" style={containerStyle}>
+        {isSelected && spacingHighlight === "gap" && (
+          <div
+            data-testid="devtools-box-overlay"
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none z-30 flex items-stretch justify-center"
+          >
+            {effectiveCols > 1 ? (
+              <div
+                className="w-full h-full grid"
+                style={{
+                  gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
+                  columnGap: `${d.gap}px`,
+                }}
+              >
+                {Array.from({ length: effectiveCols }).map((_, idx) => (
+                  <div key={idx} className="relative h-full">
+                    {idx < effectiveCols - 1 && (
+                      <div
+                        className="absolute top-0 bottom-0 flex items-center justify-center"
+                        style={{
+                          right: `-${d.gap}px`,
+                          width: `${Math.max(d.gap, 2)}px`,
+                          backgroundImage:
+                            "repeating-linear-gradient(135deg, rgba(168,85,247,0.38) 0 4px, rgba(168,85,247,0.12) 4px 8px)",
+                          borderLeft: "1px dashed #9333ea",
+                          borderRight: "1px dashed #9333ea",
+                        }}
+                      >
+                        <span className="font-mono text-[10px] font-semibold bg-[#1c1b19] text-[#e9d5ff] px-1.5 py-0.5 rounded-[3px] whitespace-nowrap shadow">
+                          gap: {d.gap}px
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div
+                className="w-full self-center flex items-center justify-center"
+                style={{
+                  height: `${Math.max(d.gap, 2)}px`,
+                  backgroundImage:
+                    "repeating-linear-gradient(135deg, rgba(168,85,247,0.38) 0 4px, rgba(168,85,247,0.12) 4px 8px)",
+                  borderTop: "1px dashed #9333ea",
+                  borderBottom: "1px dashed #9333ea",
+                }}
+              >
+                <span className="font-mono text-[10px] font-semibold bg-[#1c1b19] text-[#e9d5ff] px-1.5 py-0.5 rounded-[3px] shadow">
+                  gap: {d.gap}px
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {isSelected && spacingHighlight === "containerMaxWidth" && (
+          <div
+            data-testid="devtools-box-overlay"
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none z-30"
+            style={{
+              backgroundColor: "rgba(111, 168, 220, 0.14)",
+              borderLeft: "1px dashed #2b6cb0",
+              borderRight: "1px dashed #2b6cb0",
+            }}
+          >
+            <div className="absolute top-2 left-0 right-0 flex items-center">
+              <span className="h-3 w-px bg-[#2b6cb0]" />
+              <span className="flex-1 h-px bg-[#2b6cb0]" />
+              <span className="mx-1.5 font-mono text-[10px] font-semibold bg-[#1c1b19] text-[#bfdbfe] px-2 py-0.5 rounded-[3px] whitespace-nowrap shadow">
+                max-width: {d.containerMaxWidth}px
+              </span>
+              <span className="flex-1 h-px bg-[#2b6cb0]" />
+              <span className="h-3 w-px bg-[#2b6cb0]" />
+            </div>
+          </div>
+        )}
         {block.type === "hero" && (
           <div
             className="grid items-center"
@@ -758,6 +839,106 @@ export function BlockRenderer({
           </div>
         )}
       </div>
+
+      {/* DevTools-подсветка padding и min-height внутри самой секции */}
+      {isSelected &&
+        (spacingHighlight === "paddingTop" ||
+          spacingHighlight === "paddingBottom" ||
+          spacingHighlight === "paddingX" ||
+          spacingHighlight === "minHeight" ||
+          spacingHighlight === "all") && (
+          <div
+            data-testid="devtools-box-overlay"
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none z-30"
+          >
+            {/* Контур контент-области */}
+            <div
+              className="absolute border border-dashed border-[#3b82f6]/80"
+              style={{
+                top: `${d.paddingTop}px`,
+                bottom: `${d.paddingBottom}px`,
+                left: `${d.paddingX}px`,
+                right: `${d.paddingX}px`,
+              }}
+            />
+
+            {(spacingHighlight === "paddingTop" || spacingHighlight === "all") && (
+              <div
+                className="absolute left-0 right-0 top-0 flex items-center justify-center"
+                style={{
+                  height: `${Math.max(d.paddingTop, 2)}px`,
+                  backgroundImage:
+                    "repeating-linear-gradient(135deg, rgba(147,196,125,0.42) 0 5px, rgba(147,196,125,0.18) 5px 10px)",
+                  borderBottom: "1px dashed #4a8a35",
+                }}
+              >
+                <span className="font-mono text-[10px] font-semibold bg-[#1c1b19] text-[#bbf7d0] px-1.5 py-0.5 rounded-[3px] shadow whitespace-nowrap">
+                  padding-top: {d.paddingTop}px
+                </span>
+              </div>
+            )}
+
+            {(spacingHighlight === "paddingBottom" || spacingHighlight === "all") && (
+              <div
+                className="absolute left-0 right-0 bottom-0 flex items-center justify-center"
+                style={{
+                  height: `${Math.max(d.paddingBottom, 2)}px`,
+                  backgroundImage:
+                    "repeating-linear-gradient(135deg, rgba(147,196,125,0.42) 0 5px, rgba(147,196,125,0.18) 5px 10px)",
+                  borderTop: "1px dashed #4a8a35",
+                }}
+              >
+                <span className="font-mono text-[10px] font-semibold bg-[#1c1b19] text-[#bbf7d0] px-1.5 py-0.5 rounded-[3px] shadow whitespace-nowrap">
+                  padding-bottom: {d.paddingBottom}px
+                </span>
+              </div>
+            )}
+
+            {(spacingHighlight === "paddingX" || spacingHighlight === "all") && (
+              <>
+                <div
+                  className="absolute top-0 bottom-0 left-0 flex items-center justify-center"
+                  style={{
+                    width: `${Math.max(d.paddingX, 2)}px`,
+                    backgroundImage:
+                      "repeating-linear-gradient(135deg, rgba(147,196,125,0.42) 0 5px, rgba(147,196,125,0.18) 5px 10px)",
+                    borderRight: "1px dashed #4a8a35",
+                  }}
+                >
+                  <span className="font-mono text-[10px] font-semibold bg-[#1c1b19] text-[#bbf7d0] px-1 py-0.5 rounded-[3px] shadow whitespace-nowrap">
+                    {d.paddingX}px
+                  </span>
+                </div>
+                <div
+                  className="absolute top-0 bottom-0 right-0 flex items-center justify-center"
+                  style={{
+                    width: `${Math.max(d.paddingX, 2)}px`,
+                    backgroundImage:
+                      "repeating-linear-gradient(135deg, rgba(147,196,125,0.42) 0 5px, rgba(147,196,125,0.18) 5px 10px)",
+                    borderLeft: "1px dashed #4a8a35",
+                  }}
+                >
+                  <span className="font-mono text-[10px] font-semibold bg-[#1c1b19] text-[#bbf7d0] px-1 py-0.5 rounded-[3px] shadow whitespace-nowrap">
+                    {d.paddingX}px
+                  </span>
+                </div>
+              </>
+            )}
+
+            {spacingHighlight === "minHeight" && (
+              <div className="absolute right-3 top-0 bottom-0 flex flex-col items-center">
+                <span className="w-3 h-px bg-[#2b6cb0]" />
+                <span className="w-px flex-1 bg-[#2b6cb0]" />
+                <span className="my-1 font-mono text-[10px] font-semibold bg-[#1c1b19] text-[#bfdbfe] px-1.5 py-0.5 rounded-[3px] shadow whitespace-nowrap">
+                  min-height: {d.minHeight}px
+                </span>
+                <span className="w-px flex-1 bg-[#2b6cb0]" />
+                <span className="w-3 h-px bg-[#2b6cb0]" />
+              </div>
+            )}
+          </div>
+        )}
     </section>
   );
 }

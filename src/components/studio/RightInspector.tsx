@@ -6,6 +6,7 @@ import {
   RADIUS_PRESETS,
   SPACING_PRESETS,
   SURFACE_THEME_OPTIONS,
+  buildGradientCss,
   getSurfaceThemePatch,
 } from "@/lib/style-generator";
 import { FIELD_LABELS, STUDIO_COPY } from "@/lib/studio-i18n";
@@ -141,8 +142,10 @@ function ScrubberField({
         max={max}
         step={step}
         value={value}
-        onPointerDown={() => onActiveChange?.(true)}
-        onPointerUp={() => onActiveChange?.(false)}
+        onPointerDown={() => {
+          onActiveChange?.(true);
+          window.addEventListener("pointerup", () => onActiveChange?.(false), { once: true });
+        }}
         onBlur={() => onActiveChange?.(false)}
         onChange={(e) => onChange(clamp(Number(e.target.value)))}
         className="studio-range"
@@ -598,6 +601,9 @@ export function RightInspector({
                 clearTitle={t.inspector.clearOverrideHint}
                 onClearOverride={() => onClearDesignOverride("blockWidthPct")}
                 onChange={(v) => onDesignChange("blockWidthPct", v)}
+                onActiveChange={(active) =>
+                  onSpacingHighlightChange(active ? "blockWidthPct" : null)
+                }
               />
               <ScrubberField
                 label={t.inspector.fields.containerMaxWidth}
@@ -611,6 +617,9 @@ export function RightInspector({
                 clearTitle={t.inspector.clearOverrideHint}
                 onClearOverride={() => onClearDesignOverride("containerMaxWidth")}
                 onChange={(v) => onDesignChange("containerMaxWidth", v)}
+                onActiveChange={(active) =>
+                  onSpacingHighlightChange(active ? "containerMaxWidth" : null)
+                }
               />
               <ScrubberField
                 label={t.inspector.fields.minHeight}
@@ -624,6 +633,7 @@ export function RightInspector({
                 clearTitle={t.inspector.clearOverrideHint}
                 onClearOverride={() => onClearDesignOverride("minHeight")}
                 onChange={(v) => onDesignChange("minHeight", v)}
+                onActiveChange={(active) => onSpacingHighlightChange(active ? "minHeight" : null)}
               />
 
               <div className="space-y-1">
@@ -747,6 +757,7 @@ export function RightInspector({
                 clearTitle={t.inspector.clearOverrideHint}
                 onClearOverride={() => onClearDesignOverride("gap")}
                 onChange={(v) => onDesignChange("gap", v)}
+                onActiveChange={(active) => onSpacingHighlightChange(active ? "gap" : null)}
               />
             </Accordion>
 
@@ -1009,6 +1020,7 @@ export function RightInspector({
                 <span>{t.inspector.gradientEnable}</span>
                 <input
                   type="checkbox"
+                  data-testid="gradient-enabled-toggle"
                   checked={d.gradientEnabled}
                   onChange={(e) => onDesignChange("gradientEnabled", e.target.checked)}
                   className="w-4 h-4 accent-[#d95d39]"
@@ -1016,31 +1028,259 @@ export function RightInspector({
               </label>
 
               {d.gradientEnabled && (
-                <div className="space-y-2.5 pl-2 border-l-2 border-[var(--studio-border-strong)]">
-                  <ColorRow
-                    label={t.inspector.gradientFrom}
-                    value={d.gradientFrom}
-                    swatches={swatches}
-                    clearTitle={t.inspector.clearOverrideHint}
-                    onChange={(v) => onDesignChange("gradientFrom", v)}
-                  />
-                  <ColorRow
-                    label={t.inspector.gradientTo}
-                    value={d.gradientTo}
-                    swatches={swatches}
-                    clearTitle={t.inspector.clearOverrideHint}
-                    onChange={(v) => onDesignChange("gradientTo", v)}
-                  />
-                  <ScrubberField
-                    label={t.inspector.gradientAngle}
-                    value={d.gradientAngle}
-                    min={0}
-                    max={360}
-                    step={15}
-                    unit="°"
-                    clearTitle={t.inspector.clearOverrideHint}
-                    onChange={(v) => onDesignChange("gradientAngle", v)}
-                  />
+                <div className="space-y-3 pl-2.5 border-l-2 border-[var(--studio-border-strong)]">
+                  {/* Живая полоса предпросмотра с границами остановок */}
+                  <div className="space-y-1.5">
+                    <div
+                      className="relative h-8 rounded-[4px] border border-[var(--studio-border-strong)] overflow-hidden"
+                      style={{ background: buildGradientCss(d) }}
+                    >
+                      <span
+                        title={`${d.gradientFrom} ${d.gradientFromPos}%`}
+                        className="absolute top-0 bottom-0 w-0.5 bg-white shadow"
+                        style={{ left: `${d.gradientFromPos}%` }}
+                      />
+                      {d.gradientMidEnabled && (
+                        <span
+                          title={`${d.gradientMid} ${d.gradientMidPos}%`}
+                          className="absolute top-0 bottom-0 w-0.5 bg-white shadow"
+                          style={{ left: `${d.gradientMidPos}%` }}
+                        />
+                      )}
+                      <span
+                        title={`${d.gradientTo} ${d.gradientToPos}%`}
+                        className="absolute top-0 bottom-0 w-0.5 bg-white shadow"
+                        style={{ left: `calc(${d.gradientToPos}% - 2px)` }}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] text-[var(--studio-ink-dim)]">
+                        {d.gradientFromPos}%
+                        {d.gradientMidEnabled ? ` / ${d.gradientMidPos}%` : ""}
+                        {` / ${d.gradientToPos}%`}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onDesignBatchChange({
+                            gradientFrom: d.gradientTo,
+                            gradientTo: d.gradientFrom,
+                          })
+                        }
+                        className="h-6 px-2 rounded-[3px] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] hover:bg-[var(--studio-surface-hover)] text-[10px] font-bold text-[var(--studio-ink)]"
+                      >
+                        {t.inspector.gradientSwap}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Тип градиента: Linear / Radial */}
+                  <div className="space-y-1">
+                    <div className="text-[11px] text-[var(--studio-ink-muted)]">
+                      {t.inspector.gradientType}
+                    </div>
+                    <div className="grid grid-cols-2 gap-1">
+                      {(
+                        [
+                          { id: "linear", label: t.inspector.gradientLinear },
+                          { id: "radial", label: t.inspector.gradientRadial },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          data-testid={`gradient-type-${opt.id}`}
+                          onClick={() => onDesignChange("gradientType", opt.id)}
+                          className={`h-7 px-1 rounded-[4px] border text-[10px] font-bold truncate ${
+                            d.gradientType === opt.id
+                              ? "bg-[var(--studio-accent)] border-[var(--studio-accent)] text-[var(--studio-accent-ink)]"
+                              : "bg-[var(--studio-surface)] border-[var(--studio-border-strong)] text-[var(--studio-ink-muted)]"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Направление для linear / форма и центр для radial */}
+                  {d.gradientType === "linear" ? (
+                    <ScrubberField
+                      label={t.inspector.gradientAngle}
+                      testId="gradient-angle"
+                      value={d.gradientAngle}
+                      min={0}
+                      max={360}
+                      step={5}
+                      unit="°"
+                      clearTitle={t.inspector.clearOverrideHint}
+                      onChange={(v) => onDesignChange("gradientAngle", v)}
+                    />
+                  ) : (
+                    <div className="space-y-2.5">
+                      <div className="space-y-1">
+                        <div className="text-[11px] text-[var(--studio-ink-muted)]">
+                          {t.inspector.gradientShape}
+                        </div>
+                        <div className="grid grid-cols-2 gap-1">
+                          {(["ellipse", "circle"] as const).map((shape) => (
+                            <button
+                              key={shape}
+                              type="button"
+                              onClick={() => onDesignChange("gradientRadialShape", shape)}
+                              className={`h-7 rounded-[4px] border text-[11px] font-bold ${
+                                d.gradientRadialShape === shape
+                                  ? "bg-[var(--studio-accent)] border-[var(--studio-accent)] text-[var(--studio-accent-ink)]"
+                                  : "bg-[var(--studio-surface)] border-[var(--studio-border-strong)] text-[var(--studio-ink-muted)]"
+                              }`}
+                            >
+                              {shape === "ellipse"
+                                ? t.inspector.gradientEllipse
+                                : t.inspector.gradientCircle}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <ScrubberField
+                        label={t.inspector.gradientPosX}
+                        testId="gradient-posX"
+                        value={d.gradientRadialPosX}
+                        min={0}
+                        max={100}
+                        unit="%"
+                        clearTitle={t.inspector.clearOverrideHint}
+                        onChange={(v) => onDesignChange("gradientRadialPosX", v)}
+                      />
+                      <ScrubberField
+                        label={t.inspector.gradientPosY}
+                        testId="gradient-posY"
+                        value={d.gradientRadialPosY}
+                        min={0}
+                        max={100}
+                        unit="%"
+                        clearTitle={t.inspector.clearOverrideHint}
+                        onChange={(v) => onDesignChange("gradientRadialPosY", v)}
+                      />
+                    </div>
+                  )}
+
+                  {/* Цвет 1 и его граница */}
+                  <div className="space-y-2 pt-2 border-t border-[var(--studio-border)]">
+                    <ColorRow
+                      label={t.inspector.gradientFrom}
+                      value={d.gradientFrom}
+                      swatches={swatches}
+                      clearTitle={t.inspector.clearOverrideHint}
+                      onChange={(v) => onDesignChange("gradientFrom", v)}
+                    />
+                    <ScrubberField
+                      label={t.inspector.gradientFromPos}
+                      testId="gradient-fromPos"
+                      value={d.gradientFromPos}
+                      min={0}
+                      max={100}
+                      unit="%"
+                      clearTitle={t.inspector.clearOverrideHint}
+                      onChange={(v) => onDesignChange("gradientFromPos", v)}
+                    />
+                  </div>
+
+                  {/* Опциональный промежуточный цвет */}
+                  <div className="space-y-2 pt-2 border-t border-[var(--studio-border)]">
+                    <label className="flex items-center justify-between gap-2 text-[11px] text-[var(--studio-ink)]">
+                      <span>{t.inspector.gradientMidEnable}</span>
+                      <input
+                        type="checkbox"
+                        data-testid="gradient-mid-toggle"
+                        checked={d.gradientMidEnabled}
+                        onChange={(e) => onDesignChange("gradientMidEnabled", e.target.checked)}
+                        className="w-4 h-4 accent-[#d95d39]"
+                      />
+                    </label>
+                    {d.gradientMidEnabled && (
+                      <>
+                        <ColorRow
+                          label={t.inspector.gradientMid}
+                          value={d.gradientMid}
+                          swatches={swatches}
+                          clearTitle={t.inspector.clearOverrideHint}
+                          onChange={(v) => onDesignChange("gradientMid", v)}
+                        />
+                        <ScrubberField
+                          label={t.inspector.gradientMidPos}
+                          testId="gradient-midPos"
+                          value={d.gradientMidPos}
+                          min={0}
+                          max={100}
+                          unit="%"
+                          clearTitle={t.inspector.clearOverrideHint}
+                          onChange={(v) => onDesignChange("gradientMidPos", v)}
+                        />
+                      </>
+                    )}
+                  </div>
+
+                  {/* Цвет 2 и его граница */}
+                  <div className="space-y-2 pt-2 border-t border-[var(--studio-border)]">
+                    <ColorRow
+                      label={t.inspector.gradientTo}
+                      value={d.gradientTo}
+                      swatches={swatches}
+                      clearTitle={t.inspector.clearOverrideHint}
+                      onChange={(v) => onDesignChange("gradientTo", v)}
+                    />
+                    <ScrubberField
+                      label={t.inspector.gradientToPos}
+                      testId="gradient-toPos"
+                      value={d.gradientToPos}
+                      min={0}
+                      max={100}
+                      unit="%"
+                      clearTitle={t.inspector.clearOverrideHint}
+                      onChange={(v) => onDesignChange("gradientToPos", v)}
+                    />
+                  </div>
+
+                  {/* Быстрые пресеты */}
+                  <div className="space-y-1.5 pt-2 border-t border-[var(--studio-border)]">
+                    <div className="text-[11px] text-[var(--studio-ink-muted)]">
+                      {t.inspector.gradientPresets}
+                    </div>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {[
+                        { from: "#faf8f5", to: "#e8dfd1", type: "linear" as const, angle: 160, fromPos: 0, toPos: 100 },
+                        { from: "#1f2933", to: "#0f172a", type: "linear" as const, angle: 135, fromPos: 15, toPos: 85 },
+                        { from: "#d95d39", to: "#1c1b19", type: "radial" as const, angle: 135, fromPos: 0, toPos: 95 },
+                        { from: "#1e4d7b", to: "#143759", type: "radial" as const, angle: 180, fromPos: 10, toPos: 100 },
+                      ].map((p, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          aria-label={`Preset ${idx + 1}`}
+                          onClick={() =>
+                            onDesignBatchChange({
+                              gradientEnabled: true,
+                              gradientType: p.type,
+                              gradientFrom: p.from,
+                              gradientTo: p.to,
+                              gradientAngle: p.angle,
+                              gradientFromPos: p.fromPos,
+                              gradientToPos: p.toPos,
+                              gradientMidEnabled: false,
+                            })
+                          }
+                          className="h-7 rounded-[4px] border border-[var(--studio-border-strong)] hover:border-[var(--studio-accent)]"
+                          style={{
+                            background:
+                              p.type === "radial"
+                                ? `radial-gradient(ellipse at 50% 50%, ${p.from} ${p.fromPos}%, ${p.to} ${p.toPos}%)`
+                                : `linear-gradient(${p.angle}deg, ${p.from} ${p.fromPos}%, ${p.to} ${p.toPos}%)`,
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
 

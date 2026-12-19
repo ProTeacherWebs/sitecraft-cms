@@ -163,16 +163,11 @@ export function CanvasViewport({
                   isSelected && spacingHighlight
                     ? resolveBlockDesign(block.design, breakpoint)
                     : null;
-                const showPT =
-                  resolved && (spacingHighlight === "paddingTop" || spacingHighlight === "all");
-                const showPB =
-                  resolved && (spacingHighlight === "paddingBottom" || spacingHighlight === "all");
-                const showPX =
-                  resolved && (spacingHighlight === "paddingX" || spacingHighlight === "all");
                 const showMT =
                   resolved && (spacingHighlight === "marginTop" || spacingHighlight === "all");
                 const showMB =
                   resolved && (spacingHighlight === "marginBottom" || spacingHighlight === "all");
+                const showBlockWidth = resolved && spacingHighlight === "blockWidthPct";
 
                 return (
                   <div
@@ -324,116 +319,100 @@ export function CanvasViewport({
                       categories={categories}
                       items={items}
                       isSelected={isSelected}
+                      spacingHighlight={isSelected ? spacingHighlight : null}
                       onFieldChange={(field, value) => onFieldChange(block.id, field, value)}
                       onEditingChange={setInlineEditing}
                     />
 
-                    {/* Живая подсветка padding / margin при настройке ползунков */}
-                    {resolved && (
+                    {/* Внешние зоны DevTools: margin-top / margin-bottom (оранжевая штриховка) и width (%) */}
+                    {resolved && (showMT || showMB || showBlockWidth) && (
                       <div
                         data-testid="spacing-overlay"
                         aria-hidden="true"
-                        className="absolute inset-0 pointer-events-none z-20"
+                        className="absolute inset-0 pointer-events-none z-30"
                       >
-                        {showMT && resolved.marginTop > 0 && (
+                        {showMT && (
                           <div
-                            className="w-full border-b border-dashed border-[#d98a2b] flex items-center justify-center"
+                            className="w-full border-b border-dashed border-[#e69138] flex items-center justify-center"
                             style={{
                               position: "absolute",
                               top: 0,
                               left: 0,
                               right: 0,
-                              height: `${resolved.marginTop}px`,
-                              backgroundColor: "rgba(217, 138, 43, 0.24)",
+                              height: `${Math.max(resolved.marginTop, 2)}px`,
+                              backgroundImage:
+                                "repeating-linear-gradient(135deg, rgba(246,178,107,0.48) 0 5px, rgba(246,178,107,0.2) 5px 10px)",
                             }}
                           >
-                            <span className="font-mono text-[10px] font-semibold bg-[#1c1b19] text-[#f5d08c] px-1.5 py-0.5 rounded-[2px]">
-                              MT {resolved.marginTop}px
+                            <span className="font-mono text-[10px] font-semibold bg-[#1c1b19] text-[#fde68a] px-1.5 py-0.5 rounded-[3px] shadow whitespace-nowrap">
+                              margin-top: {resolved.marginTop}px
                             </span>
                           </div>
                         )}
-                        {showMB && resolved.marginBottom > 0 && (
+                        {showMB && (
                           <div
-                            className="w-full border-t border-dashed border-[#d98a2b] flex items-center justify-center"
+                            className="w-full border-t border-dashed border-[#e69138] flex items-center justify-center"
                             style={{
                               position: "absolute",
                               bottom: 0,
                               left: 0,
                               right: 0,
-                              height: `${resolved.marginBottom}px`,
-                              backgroundColor: "rgba(217, 138, 43, 0.24)",
+                              height: `${Math.max(resolved.marginBottom, 2)}px`,
+                              backgroundImage:
+                                "repeating-linear-gradient(135deg, rgba(246,178,107,0.48) 0 5px, rgba(246,178,107,0.2) 5px 10px)",
                             }}
                           >
-                            <span className="font-mono text-[10px] font-semibold bg-[#1c1b19] text-[#f5d08c] px-1.5 py-0.5 rounded-[2px]">
-                              MB {resolved.marginBottom}px
+                            <span className="font-mono text-[10px] font-semibold bg-[#1c1b19] text-[#fde68a] px-1.5 py-0.5 rounded-[3px] shadow whitespace-nowrap">
+                              margin-bottom: {resolved.marginBottom}px
                             </span>
                           </div>
                         )}
-                        {showPT && (
-                          <div
-                            className="border-b border-[#d95d39] flex items-center justify-center"
-                            style={{
-                              position: "absolute",
-                              top: `${resolved.marginTop}px`,
-                              left: 0,
-                              right: 0,
-                              height: `${Math.max(resolved.paddingTop, 2)}px`,
-                              backgroundColor: "rgba(217, 93, 57, 0.24)",
-                            }}
-                          >
-                            <span className="font-mono text-[10px] font-semibold bg-[#d95d39] text-[#fffdfb] px-1.5 py-0.5 rounded-[2px]">
-                              PT {resolved.paddingTop}px
-                            </span>
-                          </div>
-                        )}
-                        {showPB && (
-                          <div
-                            className="border-t border-[#d95d39] flex items-center justify-center"
-                            style={{
-                              position: "absolute",
-                              bottom: `${resolved.marginBottom}px`,
-                              left: 0,
-                              right: 0,
-                              height: `${Math.max(resolved.paddingBottom, 2)}px`,
-                              backgroundColor: "rgba(217, 93, 57, 0.24)",
-                            }}
-                          >
-                            <span className="font-mono text-[10px] font-semibold bg-[#d95d39] text-[#fffdfb] px-1.5 py-0.5 rounded-[2px]">
-                              PB {resolved.paddingBottom}px
-                            </span>
-                          </div>
-                        )}
-                        {showPX && (
+                        {showBlockWidth && (
                           <>
+                            {resolved.blockWidthPct < 100 && (
+                              <>
+                                <div
+                                  style={{
+                                    position: "absolute",
+                                    top: 0,
+                                    bottom: 0,
+                                    left: 0,
+                                    width: `${(100 - resolved.blockWidthPct) / 2}%`,
+                                    backgroundImage:
+                                      "repeating-linear-gradient(135deg, rgba(59,130,246,0.26) 0 5px, rgba(59,130,246,0.08) 5px 10px)",
+                                    borderRight: "1px dashed #2563eb",
+                                  }}
+                                />
+                                <div
+                                  style={{
+                                    position: "absolute",
+                                    top: 0,
+                                    bottom: 0,
+                                    right: 0,
+                                    width: `${(100 - resolved.blockWidthPct) / 2}%`,
+                                    backgroundImage:
+                                      "repeating-linear-gradient(135deg, rgba(59,130,246,0.26) 0 5px, rgba(59,130,246,0.08) 5px 10px)",
+                                    borderLeft: "1px dashed #2563eb",
+                                  }}
+                                />
+                              </>
+                            )}
                             <div
-                              className="border-r border-[#d95d39] flex items-center justify-center"
+                              className="flex items-center"
                               style={{
                                 position: "absolute",
-                                top: `${resolved.marginTop}px`,
-                                bottom: `${resolved.marginBottom}px`,
-                                left: 0,
-                                width: `${Math.max(resolved.paddingX, 2)}px`,
-                                backgroundColor: "rgba(217, 93, 57, 0.22)",
+                                top: "10px",
+                                left: `${(100 - resolved.blockWidthPct) / 2}%`,
+                                width: `${resolved.blockWidthPct}%`,
                               }}
                             >
-                              <span className="font-mono text-[10px] font-semibold bg-[#d95d39] text-[#fffdfb] px-1 py-0.5 rounded-[2px]">
-                                {resolved.paddingX}
+                              <span className="h-3 w-px bg-[#2563eb]" />
+                              <span className="flex-1 h-px bg-[#2563eb]" />
+                              <span className="mx-1.5 font-mono text-[10px] font-semibold bg-[#1c1b19] text-[#bfdbfe] px-2 py-0.5 rounded-[3px] shadow whitespace-nowrap">
+                                width: {resolved.blockWidthPct}%
                               </span>
-                            </div>
-                            <div
-                              className="border-l border-[#d95d39] flex items-center justify-center"
-                              style={{
-                                position: "absolute",
-                                top: `${resolved.marginTop}px`,
-                                bottom: `${resolved.marginBottom}px`,
-                                right: 0,
-                                width: `${Math.max(resolved.paddingX, 2)}px`,
-                                backgroundColor: "rgba(217, 93, 57, 0.22)",
-                              }}
-                            >
-                              <span className="font-mono text-[10px] font-semibold bg-[#d95d39] text-[#fffdfb] px-1 py-0.5 rounded-[2px]">
-                                {resolved.paddingX}
-                              </span>
+                              <span className="flex-1 h-px bg-[#2563eb]" />
+                              <span className="h-3 w-px bg-[#2563eb]" />
                             </div>
                           </>
                         )}

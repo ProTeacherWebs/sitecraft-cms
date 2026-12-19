@@ -108,6 +108,27 @@ function formatRadius(value: RadiusPreset): string {
   return value === 9999 ? "9999px" : `${value}px`;
 }
 
+export function buildGradientCss(d: Partial<BlockDesignBase>): string {
+  const from = d.gradientFrom ?? "#1f2933";
+  const fromPos = d.gradientFromPos ?? 0;
+  const to = d.gradientTo ?? "#111827";
+  const toPos = d.gradientToPos ?? 100;
+
+  const stops = d.gradientMidEnabled
+    ? `${from} ${fromPos}%, ${d.gradientMid ?? "#334155"} ${d.gradientMidPos ?? 50}%, ${to} ${toPos}%`
+    : `${from} ${fromPos}%, ${to} ${toPos}%`;
+
+  if (d.gradientType === "radial") {
+    const shape = d.gradientRadialShape ?? "ellipse";
+    const posX = d.gradientRadialPosX ?? 50;
+    const posY = d.gradientRadialPosY ?? 50;
+    return `radial-gradient(${shape} at ${posX}% ${posY}%, ${stops})`;
+  }
+
+  const angle = d.gradientAngle ?? 135;
+  return `linear-gradient(${angle}deg, ${stops})`;
+}
+
 export function buildBlockCssRules(
   selector: string,
   d: Partial<BlockDesignBase>,
@@ -137,11 +158,27 @@ export function buildBlockCssRules(
     sectionDecls.push(`min-height: ${d.minHeight > 0 ? `${d.minHeight}px` : "auto"};`);
   }
 
-  if (d.gradientEnabled && d.gradientFrom && d.gradientTo) {
-    const angle = d.gradientAngle ?? 135;
-    sectionDecls.push(`background: linear-gradient(${angle}deg, ${d.gradientFrom}, ${d.gradientTo});`);
+  const hasGradientPatch =
+    d.gradientEnabled !== undefined ||
+    d.gradientType !== undefined ||
+    d.gradientFrom !== undefined ||
+    d.gradientFromPos !== undefined ||
+    d.gradientMidEnabled !== undefined ||
+    d.gradientMid !== undefined ||
+    d.gradientMidPos !== undefined ||
+    d.gradientTo !== undefined ||
+    d.gradientToPos !== undefined ||
+    d.gradientAngle !== undefined ||
+    d.gradientRadialShape !== undefined ||
+    d.gradientRadialPosX !== undefined ||
+    d.gradientRadialPosY !== undefined;
+
+  if (d.gradientEnabled) {
+    sectionDecls.push(`background: ${buildGradientCss(d)};`);
   } else if (d.gradientEnabled === false && d.backgroundColor) {
     sectionDecls.push(`background: ${d.backgroundColor};`);
+  } else if (hasGradientPatch && d.gradientFrom && d.gradientTo) {
+    sectionDecls.push(`background: ${buildGradientCss(d)};`);
   } else if (d.backgroundColor) {
     sectionDecls.push(`background-color: ${d.backgroundColor};`);
   }
@@ -216,7 +253,23 @@ export function generateBlockStylesheet(block: BlockInstance, brand: SiteBrand):
 
   const tablet = responsive?.tablet;
   if (tablet && Object.keys(tablet).length > 0) {
-    const tabletCss = buildBlockCssRules(selector, tablet, brand, true);
+    const mergedTablet = { ...base, ...tablet };
+    const tabletPatch =
+      "gradientType" in tablet ||
+      "gradientFrom" in tablet ||
+      "gradientFromPos" in tablet ||
+      "gradientMidEnabled" in tablet ||
+      "gradientMid" in tablet ||
+      "gradientMidPos" in tablet ||
+      "gradientTo" in tablet ||
+      "gradientToPos" in tablet ||
+      "gradientAngle" in tablet ||
+      "gradientRadialShape" in tablet ||
+      "gradientRadialPosX" in tablet ||
+      "gradientRadialPosY" in tablet
+        ? { ...tablet, ...mergedTablet }
+        : tablet;
+    const tabletCss = buildBlockCssRules(selector, tabletPatch, brand, true);
     if (tabletCss) {
       parts.push(`@media (max-width: 1024px) {\n${indentCss(tabletCss)}\n}`);
     }
@@ -224,7 +277,23 @@ export function generateBlockStylesheet(block: BlockInstance, brand: SiteBrand):
 
   const mobile = responsive?.mobile;
   if (mobile && Object.keys(mobile).length > 0) {
-    const mobileCss = buildBlockCssRules(selector, mobile, brand, true);
+    const mergedMobile = { ...base, ...(responsive?.tablet ?? {}), ...mobile };
+    const mobilePatch =
+      "gradientType" in mobile ||
+      "gradientFrom" in mobile ||
+      "gradientFromPos" in mobile ||
+      "gradientMidEnabled" in mobile ||
+      "gradientMid" in mobile ||
+      "gradientMidPos" in mobile ||
+      "gradientTo" in mobile ||
+      "gradientToPos" in mobile ||
+      "gradientAngle" in mobile ||
+      "gradientRadialShape" in mobile ||
+      "gradientRadialPosX" in mobile ||
+      "gradientRadialPosY" in mobile
+        ? { ...mobile, ...mergedMobile }
+        : mobile;
+    const mobileCss = buildBlockCssRules(selector, mobilePatch, brand, true);
     if (mobileCss) {
       parts.push(`@media (max-width: 768px) {\n${indentCss(mobileCss)}\n}`);
     }

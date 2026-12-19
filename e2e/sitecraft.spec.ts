@@ -99,6 +99,24 @@ test.describe.serial("SiteCraft Studio end-to-end", () => {
     const desktopWidth = await hero.evaluate((el) => el.style.width);
     expect(desktopWidth).toBe("92%");
 
+    // Проверяем DevTools-подсветку gap и padding-top на макете
+    await page.getByTestId("design-gap-num").focus();
+    await expect(page.getByTestId("devtools-box-overlay")).toContainText(/gap:/i);
+    await page.getByTestId("design-paddingTop-num").focus();
+    await expect(page.getByTestId("devtools-box-overlay")).toContainText(/padding-top:/i);
+    await page.getByTestId("design-paddingTop-num").blur();
+
+    // Включаем градиент, переключаем на radial и задаём границы 15% и 85%
+    await page.getByRole("button", { name: /Фон и цвета|Fon va ranglar/i }).click();
+    await page.getByTestId("gradient-enabled-toggle").check();
+    await page.getByTestId("gradient-type-radial").click();
+    await page.getByTestId("gradient-fromPos-num").fill("15");
+    await page.getByTestId("gradient-toPos-num").fill("85");
+    const heroBg = await hero.evaluate((el) => el.style.background);
+    expect(heroBg).toContain("radial-gradient");
+    expect(heroBg).toContain("15%");
+    expect(heroBg).toContain("85%");
+
     // Переключаемся на Mobile и задаём отдельные отступы
     await page.getByTestId("inspector-bp-mobile").click();
     await page.getByTestId("design-paddingTop-num").fill("108");
@@ -112,6 +130,7 @@ test.describe.serial("SiteCraft Studio end-to-end", () => {
     const backDesktopPadding = await hero.evaluate((el) => el.style.paddingTop);
     expect(backDesktopPadding).not.toBe("108px");
 
+    await page.waitForTimeout(800);
     await expect(page.getByTestId("sync-status")).toContainText(/Сохранено|Saqlandi/);
   });
 
@@ -276,6 +295,9 @@ test.describe.serial("SiteCraft Studio end-to-end", () => {
 
     const stylesCss = await zip.file("styles.css")!.async("string");
     expect(stylesCss).toContain("@media (max-width: 768px)");
+    expect(stylesCss).toContain("radial-gradient");
+    expect(stylesCss).toContain("15%");
+    expect(stylesCss).toContain("85%");
     expect(stylesCss).toContain("bg-indigo-600");
     expect(stylesCss).toContain(".sc-adapt-palette");
 

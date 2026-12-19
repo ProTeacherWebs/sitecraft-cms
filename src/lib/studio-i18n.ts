@@ -60,9 +60,24 @@ export const STUDIO_COPY: Record<
       clearImage: string;
       brandPalette: string;
       gradientEnable: string;
+      gradientType: string;
+      gradientLinear: string;
+      gradientRadial: string;
       gradientFrom: string;
+      gradientFromPos: string;
+      gradientMidEnable: string;
+      gradientMid: string;
+      gradientMidPos: string;
       gradientTo: string;
+      gradientToPos: string;
       gradientAngle: string;
+      gradientShape: string;
+      gradientEllipse: string;
+      gradientCircle: string;
+      gradientPosX: string;
+      gradientPosY: string;
+      gradientSwap: string;
+      gradientPresets: string;
       backgroundImage: string;
       backgroundOverlay: string;
       spacingPresets: {
@@ -288,9 +303,24 @@ export const STUDIO_COPY: Record<
       clearImage: "Убрать фото",
       brandPalette: "Палитра бренда",
       gradientEnable: "Градиентный фон",
+      gradientType: "Тип градиента",
+      gradientLinear: "Linear (линейный)",
+      gradientRadial: "Radial (радиальный)",
       gradientFrom: "Цвет 1",
+      gradientFromPos: "Граница цвета 1 (%)",
+      gradientMidEnable: "Промежуточный цвет",
+      gradientMid: "Средний цвет",
+      gradientMidPos: "Граница середины (%)",
       gradientTo: "Цвет 2",
+      gradientToPos: "Граница цвета 2 (%)",
       gradientAngle: "Угол градиента",
+      gradientShape: "Форма",
+      gradientEllipse: "Эллипс",
+      gradientCircle: "Круг",
+      gradientPosX: "Центр X (%)",
+      gradientPosY: "Центр Y (%)",
+      gradientSwap: "Поменять местами",
+      gradientPresets: "Пресеты",
       backgroundImage: "Фоновое изображение",
       backgroundOverlay: "Затемнение фона",
       spacingPresets: {
@@ -518,9 +548,24 @@ export const STUDIO_COPY: Record<
       clearImage: "Rasmni olib tashlash",
       brandPalette: "Brend palitrasi",
       gradientEnable: "Gradient fon",
+      gradientType: "Gradient turi",
+      gradientLinear: "Linear (chiziqli)",
+      gradientRadial: "Radial (doiraviy)",
       gradientFrom: "Rang 1",
+      gradientFromPos: "1-rang chegarasi (%)",
+      gradientMidEnable: "Oraliq rang",
+      gradientMid: "O'rta rang",
+      gradientMidPos: "O'rta chegara (%)",
       gradientTo: "Rang 2",
+      gradientToPos: "2-rang chegarasi (%)",
       gradientAngle: "Gradient burchagi",
+      gradientShape: "Shakl",
+      gradientEllipse: "Ellips",
+      gradientCircle: "Doira",
+      gradientPosX: "Markaz X (%)",
+      gradientPosY: "Markaz Y (%)",
+      gradientSwap: "Almashtirish",
+      gradientPresets: "Shablonlar",
       backgroundImage: "Fon rasmi",
       backgroundOverlay: "Fon qoraytirilishi",
       spacingPresets: {

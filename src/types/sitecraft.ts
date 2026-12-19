@@ -10,6 +10,10 @@ export type SpacingHighlight =
   | "paddingX"
   | "marginTop"
   | "marginBottom"
+  | "gap"
+  | "blockWidthPct"
+  | "containerMaxWidth"
+  | "minHeight"
   | "all"
   | null;
 
@@ -75,9 +79,18 @@ export interface BlockDesignBase {
   surfaceTheme: "light" | "muted" | "dark" | "brand" | "custom";
   backgroundColor: string;
   gradientEnabled: boolean;
+  gradientType: "linear" | "radial";
   gradientFrom: string;
+  gradientFromPos: number; // 0..100
+  gradientMidEnabled: boolean;
+  gradientMid: string;
+  gradientMidPos: number; // 0..100
   gradientTo: string;
+  gradientToPos: number; // 0..100
   gradientAngle: number; // 0..360
+  gradientRadialShape: "ellipse" | "circle";
+  gradientRadialPosX: number; // 0..100
+  gradientRadialPosY: number; // 0..100
   backgroundImage: string;
   backgroundOverlay: number; // 0..0.9
   textColor: string;

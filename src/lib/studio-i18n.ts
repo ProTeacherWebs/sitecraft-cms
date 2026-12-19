@@ -22,6 +22,21 @@ export const STUDIO_COPY: Record<
     emptyChromeTitle: string;
     emptyChromeDesc: string;
     emptyChromeEndpoint: string;
+    chrome: {
+      refresh: string;
+      loading: string;
+      designPrompt: string;
+      addToCanvas: string;
+      deleteBlock: string;
+      source: string;
+      adaptPalette: string;
+      adaptPaletteHint: string;
+      dataFieldsHeading: string;
+      copyPrompt: string;
+      copiedPrompt: string;
+      noPrompt: string;
+      close: string;
+    };
     hiddenBadge: string;
     blockActions: {
       drag: string;
@@ -197,8 +212,23 @@ export const STUDIO_COPY: Record<
     emptyCanvas: "На странице пока нет блоков. Перетащите блок из левой панели.",
     emptyChromeTitle: "Импорт блоков из Chrome",
     emptyChromeDesc:
-      "Здесь появятся HTML + Tailwind блоки с полями data-field, присланные из вашего расширения с живым превью и Design Prompt.",
-    emptyChromeEndpoint: "Серверный приём POST /api/blocks/import подключается на Шаге 4.",
+      "Отправьте JSON с полями name, category, sourceUrl, html (с data-field), designPrompt и fields: { ru, uz }.",
+    emptyChromeEndpoint: "POST /api/blocks/import",
+    chrome: {
+      refresh: "Обновить",
+      loading: "Загрузка Chrome-блоков...",
+      designPrompt: "Design Prompt",
+      addToCanvas: "На холст",
+      deleteBlock: "Удалить блок",
+      source: "Источник",
+      adaptPalette: "Адаптировать под палитру сайта",
+      adaptPaletteHint: "Подстраивает фон, заголовки, кнопки и рамки импортированного блока под тему проекта.",
+      dataFieldsHeading: "Поля data-field",
+      copyPrompt: "Скопировать промпт",
+      copiedPrompt: "Скопировано",
+      noPrompt: "Design Prompt для этого блока не был передан.",
+      close: "Закрыть",
+    },
     hiddenBadge: "Скрыт",
     blockActions: {
       drag: "Перетащить блок",
@@ -376,8 +406,23 @@ export const STUDIO_COPY: Record<
     emptyCanvas: "Sahifada hali blok yo'q. Chap paneldan blok sudrab tashlang.",
     emptyChromeTitle: "Chrome'dan blok importi",
     emptyChromeDesc:
-      "Bu yerda kengaytma orqali yuborilgan data-field maydonli HTML + Tailwind bloklari jonli ko'rinish va Design Prompt bilan chiqadi.",
-    emptyChromeEndpoint: "POST /api/blocks/import server nuqtasi 4-bosqichda ulanadi.",
+      "name, category, sourceUrl, html (data-field bilan), designPrompt va fields: { ru, uz } maydonli JSON yuboring.",
+    emptyChromeEndpoint: "POST /api/blocks/import",
+    chrome: {
+      refresh: "Yangilash",
+      loading: "Chrome bloklari yuklanmoqda...",
+      designPrompt: "Design Prompt",
+      addToCanvas: "Xolstga",
+      deleteBlock: "Blokni o'chirish",
+      source: "Manba",
+      adaptPalette: "Sayt palitrasiga moslashtirish",
+      adaptPaletteHint: "Import qilingan blok foni, sarlavhalari, tugmalari va hoshiyalarini loyiha mavzusiga moslaydi.",
+      dataFieldsHeading: "data-field maydonlari",
+      copyPrompt: "Promptni nusxalash",
+      copiedPrompt: "Nusxalandi",
+      noPrompt: "Bu blok uchun Design Prompt yuborilmagan.",
+      close: "Yopish",
+    },
     hiddenBadge: "Yashirin",
     blockActions: {
       drag: "Blokni ko'chirish",

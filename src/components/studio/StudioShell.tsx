@@ -15,6 +15,7 @@ import type {
   Breakpoint,
   CmsCategory,
   CmsItem,
+  CustomChromeBlock,
   InspectorTab,
   LeftTab,
   Locale,
@@ -31,6 +32,7 @@ import { CanvasViewport } from "@/components/studio/CanvasViewport";
 import { RightInspector } from "@/components/studio/RightInspector";
 import { SectionOverview } from "@/components/studio/SectionOverview";
 import { MediaLibraryView } from "@/components/studio/MediaLibraryView";
+import { DesignPromptDrawer } from "@/components/studio/DesignPromptDrawer";
 
 interface HistoryState {
   past: SiteProject[];
@@ -65,9 +67,38 @@ export function StudioShell() {
   const [flashedBlockId, setFlashedBlockId] = useState<string | null>(null);
   const [spacingHighlight, setSpacingHighlight] = useState<SpacingHighlight>(null);
   const [syncState, setSyncState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [customBlocks, setCustomBlocks] = useState<CustomChromeBlock[]>([]);
+  const [customLoading, setCustomLoading] = useState(false);
+  const [promptDrawerBlock, setPromptDrawerBlock] = useState<CustomChromeBlock | null>(null);
   const hydratedRef = useRef(false);
   const skipNextSaveRef = useRef(false);
   const flashTimerRef = useRef<number | null>(null);
+
+  const fetchCustomBlocks = useCallback(async () => {
+    setCustomLoading(true);
+    try {
+      const res = await fetch("/api/blocks/custom", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as { blocks?: CustomChromeBlock[] };
+      setCustomBlocks(Array.isArray(data.blocks) ? data.blocks : []);
+    } finally {
+      setCustomLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/blocks/custom", { cache: "no-store" })
+      .then((res) => (res.ok ? (res.json() as Promise<{ blocks?: CustomChromeBlock[] }>) : null))
+      .then((data) => {
+        if (!active || !data?.blocks) return;
+        setCustomBlocks(data.blocks);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const project = history.present;
   const activePage = project.pages.find((p) => p.id === activePageId) ?? project.pages[0];
@@ -267,6 +298,81 @@ export function StudioShell() {
     const currentIndex = activePage.blocks.findIndex((b) => b.id === selectedBlockId);
     const insertAt = currentIndex >= 0 ? currentIndex + 1 : activePage.blocks.length;
     handleInsertNewBlockAt(type, insertAt);
+  };
+
+  const buildChromeInstance = (cb: CustomChromeBlock): BlockInstance => ({
+    id: createUid("blk-chrome"),
+    type: "chrome",
+    label: { ru: cb.name, uz: cb.name },
+    hidden: false,
+    design: createDefaultDesign({
+      paddingTop: 24,
+      paddingBottom: 24,
+      paddingX: 20,
+      backgroundColor: "#ffffff",
+      textColor: project.brand.ink,
+      accentColor: project.brand.accent,
+    }),
+    content: {
+      ru: { ...(cb.fields.ru ?? {}) },
+      uz: { ...(cb.fields.uz ?? {}) },
+    },
+    chromeMeta: {
+      customBlockId: cb.id,
+      sourceUrl: cb.sourceUrl,
+      category: cb.category,
+      rawHtml: cb.html,
+      designPrompt: cb.designPrompt,
+      adaptToPalette: false,
+    },
+  });
+
+  const handleInsertChromeBlockAt = (customBlockId: string, index: number) => {
+    const cb = customBlocks.find((item) => item.id === customBlockId);
+    if (!cb) return;
+    const newBlock = buildChromeInstance(cb);
+    commitProject((draft) => {
+      const page = draft.pages.find((p) => p.id === activePage.id);
+      if (!page) return draft;
+      page.blocks.splice(index, 0, newBlock);
+      return draft;
+    }, newBlock.id);
+    setSelectedBlockId(newBlock.id);
+  };
+
+  const handleAddChromeBlock = (cb: CustomChromeBlock) => {
+    const currentIndex = activePage.blocks.findIndex((b) => b.id === selectedBlockId);
+    const insertAt = currentIndex >= 0 ? currentIndex + 1 : activePage.blocks.length;
+    const newBlock = buildChromeInstance(cb);
+    commitProject((draft) => {
+      const page = draft.pages.find((p) => p.id === activePage.id);
+      if (!page) return draft;
+      page.blocks.splice(insertAt, 0, newBlock);
+      return draft;
+    }, newBlock.id);
+    setSelectedBlockId(newBlock.id);
+  };
+
+  const handleDeleteCustomBlock = async (id: string) => {
+    const res = await fetch(`/api/blocks/custom/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setCustomBlocks((prev) => prev.filter((item) => item.id !== id));
+      if (promptDrawerBlock?.id === id) setPromptDrawerBlock(null);
+    }
+  };
+
+  const handleToggleAdaptPalette = (enabled: boolean) => {
+    if (!selectedBlockId) return;
+    commitProject((draft) => {
+      const page = draft.pages.find((p) => p.id === activePage.id);
+      const blk = page?.blocks.find((b) => b.id === selectedBlockId);
+      if (blk?.chromeMeta) {
+        blk.chromeMeta.adaptToPalette = enabled;
+      }
+      return draft;
+    }, selectedBlockId);
   };
 
   const handleReorderBlocks = (fromIndex: number, toIndex: number) => {
@@ -469,14 +575,23 @@ export function StudioShell() {
             <LeftPanel
               locale={locale}
               activeTab={leftTab}
-              onTabChange={setLeftTab}
+              onTabChange={(tab) => {
+                setLeftTab(tab);
+                if (tab === "chrome") void fetchCustomBlocks();
+              }}
               blocks={activePage.blocks}
+              customBlocks={customBlocks}
+              customLoading={customLoading}
               selectedBlockId={selectedBlockId}
               onSelectBlock={(id) => {
                 setSelectedBlockId(id);
                 triggerFlash(id);
               }}
               onAddBlock={handleAddBlock}
+              onAddChromeBlock={handleAddChromeBlock}
+              onDeleteCustomBlock={(id) => void handleDeleteCustomBlock(id)}
+              onRefreshCustomBlocks={() => void fetchCustomBlocks()}
+              onOpenDesignPrompt={setPromptDrawerBlock}
               onDuplicateBlock={handleDuplicateBlock}
               onToggleHideBlock={handleToggleHideBlock}
               onDeleteBlock={handleDeleteBlock}
@@ -501,6 +616,7 @@ export function StudioShell() {
               onDeleteBlock={handleDeleteBlock}
               onReorderBlocks={handleReorderBlocks}
               onInsertNewBlockAt={handleInsertNewBlockAt}
+              onInsertChromeBlockAt={handleInsertChromeBlockAt}
             />
 
             <RightInspector
@@ -520,6 +636,31 @@ export function StudioShell() {
               onClearDesignOverride={handleClearDesignOverride}
               onResetDesign={handleResetDesign}
               onSpacingHighlightChange={setSpacingHighlight}
+              onToggleAdaptPalette={handleToggleAdaptPalette}
+              onOpenBlockPrompt={
+                selectedBlock?.chromeMeta
+                  ? () => {
+                      const found = customBlocks.find(
+                        (item) => item.id === selectedBlock.chromeMeta?.customBlockId,
+                      );
+                      if (found) {
+                        setPromptDrawerBlock(found);
+                      } else if (selectedBlock.chromeMeta) {
+                        setPromptDrawerBlock({
+                          id: selectedBlock.chromeMeta.customBlockId,
+                          name: selectedBlock.label.ru,
+                          category: selectedBlock.chromeMeta.category,
+                          sourceUrl: selectedBlock.chromeMeta.sourceUrl,
+                          sourceDomain: selectedBlock.chromeMeta.sourceUrl || "custom",
+                          html: selectedBlock.chromeMeta.rawHtml,
+                          designPrompt: selectedBlock.chromeMeta.designPrompt,
+                          fields: selectedBlock.content,
+                          createdAt: new Date().toISOString(),
+                        });
+                      }
+                    }
+                  : undefined
+              }
             />
           </>
         ) : activeSection === "media" ? (
@@ -534,6 +675,12 @@ export function StudioShell() {
           />
         )}
       </div>
+
+      <DesignPromptDrawer
+        locale={locale}
+        block={promptDrawerBlock}
+        onClose={() => setPromptDrawerBlock(null)}
+      />
     </div>
   );
 }

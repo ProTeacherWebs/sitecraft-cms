@@ -43,6 +43,7 @@ interface CanvasViewportProps {
   onDeleteBlock: (blockId: string) => void;
   onReorderBlocks: (fromIndex: number, toIndex: number) => void;
   onInsertNewBlockAt: (type: Exclude<BlockType, "chrome">, index: number) => void;
+  onInsertChromeBlockAt: (customBlockId: string, index: number) => void;
 }
 
 const FRAME_WIDTH: Record<Breakpoint, string> = {
@@ -69,6 +70,7 @@ export function CanvasViewport({
   onDeleteBlock,
   onReorderBlocks,
   onInsertNewBlockAt,
+  onInsertChromeBlockAt,
 }: CanvasViewportProps) {
   const t = STUDIO_COPY[locale];
   const [dragBlockIndex, setDragBlockIndex] = useState<number | null>(null);
@@ -77,6 +79,14 @@ export function CanvasViewport({
 
   const handleDropAt = (e: React.DragEvent, slotIndex: number) => {
     e.preventDefault();
+    const chromeId = e.dataTransfer.getData("application/x-sitecraft-chrome-block");
+    if (chromeId) {
+      onInsertChromeBlockAt(chromeId, slotIndex);
+      setDropSlot(null);
+      setDragBlockIndex(null);
+      return;
+    }
+
     const newType = e.dataTransfer.getData("application/x-sitecraft-new-block") as Exclude<
       BlockType,
       "chrome"

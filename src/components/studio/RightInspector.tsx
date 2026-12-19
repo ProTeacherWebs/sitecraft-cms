@@ -38,6 +38,8 @@ interface RightInspectorProps {
   onClearDesignOverride: (key: keyof BlockDesignBase) => void;
   onResetDesign: () => void;
   onSpacingHighlightChange: (field: SpacingHighlight) => void;
+  onToggleAdaptPalette: (enabled: boolean) => void;
+  onOpenBlockPrompt?: () => void;
 }
 
 function OverrideDot({
@@ -305,6 +307,8 @@ export function RightInspector({
   onClearDesignOverride,
   onResetDesign,
   onSpacingHighlightChange,
+  onToggleAdaptPalette,
+  onOpenBlockPrompt,
 }: RightInspectorProps) {
   const t = STUDIO_COPY[locale];
 
@@ -397,6 +401,55 @@ export function RightInspector({
               <span className="font-mono text-[var(--studio-ink-dim)] uppercase">{locale}</span>
             </div>
 
+            {block.type === "chrome" && block.chromeMeta && (
+              <div className="rounded-[6px] border border-[var(--studio-border)] bg-[var(--studio-bg)] p-2.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="font-mono text-[var(--studio-ink-dim)] truncate">
+                    {block.chromeMeta.sourceUrl || block.chromeMeta.category}
+                  </span>
+                  {onOpenBlockPrompt && (
+                    <button
+                      type="button"
+                      onClick={onOpenBlockPrompt}
+                      className="px-2 h-6 rounded-[3px] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] hover:bg-[var(--studio-surface-hover)] text-[10px] font-bold text-[var(--studio-ink)] shrink-0"
+                    >
+                      {t.chrome.designPrompt}
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold text-[var(--studio-ink)]">
+                      {t.chrome.adaptPalette}
+                    </div>
+                    <div className="text-[10px] text-[var(--studio-ink-dim)] leading-snug">
+                      {t.chrome.adaptPaletteHint}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-label={t.chrome.adaptPalette}
+                    aria-checked={block.chromeMeta.adaptToPalette}
+                    data-testid="toggle-adapt-palette"
+                    onClick={() => onToggleAdaptPalette(!block.chromeMeta?.adaptToPalette)}
+                    className={`relative w-9 h-5 shrink-0 rounded-full border transition-colors ${
+                      block.chromeMeta.adaptToPalette
+                        ? "bg-[var(--studio-accent)] border-[var(--studio-accent)]"
+                        : "bg-[var(--studio-surface)] border-[var(--studio-border-strong)]"
+                    }`}
+                  >
+                    <span
+                      className={`block w-3.5 h-3.5 rounded-full bg-white transition-transform ${
+                        block.chromeMeta.adaptToPalette ? "translate-x-[18px]" : "translate-x-[2px]"
+                      }`}
+                    />
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className="space-y-3">
               {Object.keys(block.content.ru).map((key) => {
                 const meta = FIELD_LABELS[key] ?? { ru: key, uz: key, multiline: false };
@@ -425,6 +478,7 @@ export function RightInspector({
                     {meta.multiline ? (
                       <textarea
                         id={`field-${block.id}-${key}`}
+                        data-testid={block.type === "chrome" ? `chrome-field-${key}` : undefined}
                         rows={3}
                         value={val}
                         onChange={(e) => onFieldChange(key, e.target.value)}
@@ -433,6 +487,7 @@ export function RightInspector({
                     ) : (
                       <input
                         id={`field-${block.id}-${key}`}
+                        data-testid={block.type === "chrome" ? `chrome-field-${key}` : undefined}
                         type="text"
                         value={val}
                         onChange={(e) => onFieldChange(key, e.target.value)}

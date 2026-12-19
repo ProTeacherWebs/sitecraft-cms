@@ -1,7 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { formatUzs, resolveBlockDesign } from "@/lib/templates";
+import { applyDataFieldsToHtml } from "@/lib/sanitize-html";
+import {
+  buildPaletteAdaptationCss,
+  compileTailwindClasses,
+} from "@/lib/tailwind-runtime";
 import type {
   BlockInstance,
   Breakpoint,
@@ -150,6 +155,27 @@ export function BlockRenderer({
       : items.filter((item) => item.categoryId === activeCategoryId);
 
   const isDarkSurface = d.surfaceTheme === "dark";
+  const chromeScopeId = `sc-chrome-${block.id.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const chromeCss = useMemo(() => {
+    if (block.type !== "chrome" || !block.chromeMeta) return "";
+    const selector = `[data-chrome-scope="${chromeScopeId}"]`;
+    const compiled =
+      block.chromeMeta.compiledCss ??
+      compileTailwindClasses(block.chromeMeta.rawHtml, selector);
+    const adapted = block.chromeMeta.adaptToPalette
+      ? buildPaletteAdaptationCss(selector, brand)
+      : "";
+    return [compiled, adapted].filter(Boolean).join("\n");
+  }, [block.type, block.chromeMeta, chromeScopeId, brand]);
+
+  const chromeHtml = useMemo(() => {
+    if (block.type !== "chrome" || !block.chromeMeta) return "";
+    const mergedFields = {
+      ...(block.content.ru ?? {}),
+      ...(block.content[locale] ?? {}),
+    };
+    return applyDataFieldsToHtml(block.chromeMeta.rawHtml, mergedFields);
+  }, [block.type, block.chromeMeta, block.content, locale]);
 
   return (
     <section style={sectionStyle} data-block-id={block.id} data-block-type={block.type}>
@@ -699,6 +725,16 @@ export function BlockRenderer({
               multiline
               style={{ opacity: 0.86 }}
             />
+          </div>
+        )}
+
+        {block.type === "chrome" && block.chromeMeta && (
+          <div
+            data-chrome-scope={chromeScopeId}
+            className={block.chromeMeta.adaptToPalette ? "sc-adapt-palette" : undefined}
+          >
+            {chromeCss && <style dangerouslySetInnerHTML={{ __html: chromeCss }} />}
+            <div dangerouslySetInnerHTML={{ __html: chromeHtml }} />
           </div>
         )}
 

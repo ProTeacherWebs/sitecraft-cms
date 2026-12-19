@@ -1,9 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { BLOCK_CATALOG } from "@/lib/templates";
 import { STUDIO_COPY } from "@/lib/studio-i18n";
-import type { BlockInstance, BlockType, LeftTab, Locale } from "@/types/sitecraft";
+import { compileTailwindClasses } from "@/lib/tailwind-runtime";
+import { applyDataFieldsToHtml } from "@/lib/sanitize-html";
+import type {
+  BlockInstance,
+  BlockType,
+  CustomChromeBlock,
+  LeftTab,
+  Locale,
+} from "@/types/sitecraft";
 import {
   IconBlocks,
   IconChrome,
@@ -21,18 +29,63 @@ interface LeftPanelProps {
   activeTab: LeftTab;
   onTabChange: (tab: LeftTab) => void;
   blocks: BlockInstance[];
+  customBlocks: CustomChromeBlock[];
+  customLoading: boolean;
   selectedBlockId: string | null;
   onSelectBlock: (id: string) => void;
   onAddBlock: (type: Exclude<BlockType, "chrome">) => void;
+  onAddChromeBlock: (cb: CustomChromeBlock) => void;
+  onDeleteCustomBlock: (id: string) => void;
+  onRefreshCustomBlocks: () => void;
+  onOpenDesignPrompt: (cb: CustomChromeBlock) => void;
   onDuplicateBlock: (id: string) => void;
   onToggleHideBlock: (id: string) => void;
   onDeleteBlock: (id: string) => void;
   onReorderBlocks: (fromIndex: number, toIndex: number) => void;
 }
 
+function ChromeMiniPreview({ cb, locale }: { cb: CustomChromeBlock; locale: Locale }) {
+  const scopeId = `mini-${cb.id.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const previewCss = useMemo(
+    () => compileTailwindClasses(cb.html, `[data-mini-scope="${scopeId}"]`),
+    [cb.html, scopeId],
+  );
+  const renderedHtml = useMemo(() => {
+    const fields = { ...(cb.fields.ru ?? {}), ...(cb.fields[locale] ?? {}) };
+    return applyDataFieldsToHtml(cb.html, fields);
+  }, [cb.html, cb.fields, locale]);
+
+  if (cb.previewImage) {
+    return (
+      <div className="h-[88px] rounded-[4px] overflow-hidden border border-[var(--studio-border)] bg-white">
+        <img src={cb.previewImage} alt={cb.name} className="w-full h-full object-cover" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-[88px] rounded-[4px] overflow-hidden border border-[var(--studio-border)] bg-white relative pointer-events-none select-none">
+      <style dangerouslySetInnerHTML={{ __html: previewCss }} />
+      <div
+        data-mini-scope={scopeId}
+        style={{
+          width: "1024px",
+          transform: "scale(0.235)",
+          transformOrigin: "top left",
+        }}
+        dangerouslySetInnerHTML={{ __html: renderedHtml }}
+      />
+    </div>
+  );
+}
+
 function BlockWireframe({ type }: { type: Exclude<BlockType, "chrome"> }) {
   return (
-    <svg viewBox="0 0 68 38" className="w-[68px] h-[38px] shrink-0 rounded-[3px] border border-[var(--studio-border-strong)] bg-[#141312]" aria-hidden="true">
+    <svg
+      viewBox="0 0 68 38"
+      className="w-[68px] h-[38px] shrink-0 rounded-[3px] border border-[var(--studio-border-strong)] bg-[#141312]"
+      aria-hidden="true"
+    >
       {type === "hero" && (
         <>
           <rect x="6" y="8" width="26" height="4" fill="#ede9e3" />
@@ -117,9 +170,15 @@ export function LeftPanel({
   activeTab,
   onTabChange,
   blocks,
+  customBlocks,
+  customLoading,
   selectedBlockId,
   onSelectBlock,
   onAddBlock,
+  onAddChromeBlock,
+  onDeleteCustomBlock,
+  onRefreshCustomBlocks,
+  onOpenDesignPrompt,
   onDuplicateBlock,
   onToggleHideBlock,
   onDeleteBlock,
@@ -140,7 +199,14 @@ export function LeftPanel({
         {(
           [
             { id: "blocks", label: t.leftTabs.blocks, Icon: IconBlocks },
-            { id: "chrome", label: t.leftTabs.chrome, Icon: IconChrome },
+            {
+              id: "chrome",
+              label:
+                customBlocks.length > 0
+                  ? `${t.leftTabs.chrome} (${customBlocks.length})`
+                  : t.leftTabs.chrome,
+              Icon: IconChrome,
+            },
             { id: "structure", label: t.leftTabs.structure, Icon: IconLayers },
           ] as const
         ).map(({ id, label, Icon }) => {
@@ -153,13 +219,13 @@ export function LeftPanel({
               aria-selected={active}
               data-testid={`left-tab-${id}`}
               onClick={() => onTabChange(id)}
-              className={`flex items-center justify-center gap-1.5 text-[11px] font-bold border-b-2 transition-colors ${
+              className={`flex items-center justify-center gap-1 px-1 text-[11px] font-bold border-b-2 transition-colors ${
                 active
                   ? "border-[var(--studio-accent)] bg-[var(--studio-panel)] text-[var(--studio-ink)]"
                   : "border-transparent text-[var(--studio-ink-muted)] hover:text-[var(--studio-ink)]"
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
+              <Icon className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">{label}</span>
             </button>
           );
@@ -211,17 +277,93 @@ export function LeftPanel({
         )}
 
         {activeTab === "chrome" && (
-          <div className="rounded-[6px] border border-dashed border-[var(--studio-border-strong)] bg-[var(--studio-surface)] p-4 space-y-2.5">
-            <div className="flex items-center gap-2 text-[var(--studio-ink)]">
-              <IconChrome className="w-4 h-4 text-[var(--studio-accent)]" />
-              <h3 className="text-[13px] font-bold">{t.emptyChromeTitle}</h3>
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-mono text-[var(--studio-ink-dim)]">
+                {t.emptyChromeEndpoint}
+              </span>
+              <button
+                type="button"
+                data-testid="btn-refresh-chrome"
+                onClick={onRefreshCustomBlocks}
+                className="h-6 px-2 rounded-[3px] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] hover:bg-[var(--studio-surface-hover)] text-[10px] font-bold text-[var(--studio-ink)]"
+              >
+                {t.chrome.refresh}
+              </button>
             </div>
-            <p className="text-[12px] text-[var(--studio-ink-muted)] leading-relaxed">
-              {t.emptyChromeDesc}
-            </p>
-            <div className="text-[11px] font-mono text-[var(--studio-ink-dim)] bg-[var(--studio-bg)] border border-[var(--studio-border)] rounded-[4px] px-2.5 py-2">
-              {t.emptyChromeEndpoint}
-            </div>
+
+            {customLoading ? (
+              <p className="text-[12px] text-[var(--studio-ink-muted)] py-4 text-center">
+                {t.chrome.loading}
+              </p>
+            ) : customBlocks.length === 0 ? (
+              <div className="rounded-[6px] border border-dashed border-[var(--studio-border-strong)] bg-[var(--studio-surface)] p-4 space-y-2">
+                <div className="flex items-center gap-2 text-[var(--studio-ink)]">
+                  <IconChrome className="w-4 h-4 text-[var(--studio-accent)]" />
+                  <h3 className="text-[13px] font-bold">{t.emptyChromeTitle}</h3>
+                </div>
+                <p className="text-[12px] text-[var(--studio-ink-muted)] leading-relaxed">
+                  {t.emptyChromeDesc}
+                </p>
+                <div className="text-[11px] font-mono text-[var(--studio-ink-dim)] bg-[var(--studio-bg)] border border-[var(--studio-border)] rounded-[4px] px-2.5 py-2">
+                  {t.emptyChromeEndpoint}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {customBlocks.map((cb) => (
+                  <article
+                    key={cb.id}
+                    draggable
+                    data-testid={`chrome-card-${cb.id}`}
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData("application/x-sitecraft-chrome-block", cb.id);
+                      e.dataTransfer.effectAllowed = "copy";
+                    }}
+                    className="rounded-[6px] border border-[var(--studio-border)] bg-[var(--studio-surface)] hover:border-[var(--studio-border-strong)] p-2 space-y-2 cursor-grab active:cursor-grabbing"
+                  >
+                    <ChromeMiniPreview cb={cb} locale={locale} />
+                    <div className="space-y-0.5">
+                      <div className="text-[12px] font-bold text-[var(--studio-ink)] truncate">
+                        {cb.name}
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-[var(--studio-ink-dim)]">
+                        <span className="truncate">{cb.sourceDomain}</span>
+                        <span className="uppercase px-1 py-0.5 rounded-[2px] bg-[var(--studio-bg)] border border-[var(--studio-border)]">
+                          {cb.category}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        data-testid={`add-chrome-block-${cb.id}`}
+                        onClick={() => onAddChromeBlock(cb)}
+                        className="flex-1 h-7 rounded-[4px] bg-[var(--studio-accent)] hover:bg-[var(--studio-accent-hover)] text-[var(--studio-accent-ink)] text-[11px] font-bold"
+                      >
+                        {t.chrome.addToCanvas}
+                      </button>
+                      <button
+                        type="button"
+                        data-testid={`btn-design-prompt-${cb.id}`}
+                        onClick={() => onOpenDesignPrompt(cb)}
+                        className="h-7 px-2 rounded-[4px] border border-[var(--studio-border-strong)] bg-[var(--studio-panel)] hover:bg-[var(--studio-surface-hover)] text-[10px] font-bold text-[var(--studio-ink)]"
+                      >
+                        Prompt
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={t.chrome.deleteBlock}
+                        onClick={() => onDeleteCustomBlock(cb.id)}
+                        className="h-7 w-7 rounded-[4px] border border-[var(--studio-border-strong)] bg-[var(--studio-panel)] hover:bg-[var(--studio-danger)] hover:border-[var(--studio-danger)] hover:text-white grid place-items-center text-[var(--studio-ink-muted)]"
+                      >
+                        <IconTrash className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -278,7 +420,10 @@ export function LeftPanel({
                         className="absolute left-0 right-0 -top-1 h-[2px] bg-[var(--studio-accent)]"
                       />
                     )}
-                    <span className="text-[var(--studio-ink-dim)] cursor-grab shrink-0" aria-hidden="true">
+                    <span
+                      className="text-[var(--studio-ink-dim)] cursor-grab shrink-0"
+                      aria-hidden="true"
+                    >
                       <IconGrip className="w-3.5 h-3.5" />
                     </span>
                     <button
@@ -300,7 +445,11 @@ export function LeftPanel({
                       aria-label={block.hidden ? t.blockActions.show : t.blockActions.hide}
                       className="w-6 h-6 rounded-[3px] grid place-items-center hover:bg-[var(--studio-surface-hover)]"
                     >
-                      {block.hidden ? <IconEyeOff className="w-3 h-3" /> : <IconEye className="w-3 h-3" />}
+                      {block.hidden ? (
+                        <IconEyeOff className="w-3 h-3" />
+                      ) : (
+                        <IconEye className="w-3 h-3" />
+                      )}
                     </button>
                     <button
                       type="button"

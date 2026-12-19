@@ -31,6 +31,7 @@ interface TopBarProps {
   onOpenExport: () => void;
   ruComplete: boolean;
   uzComplete: boolean;
+  syncState?: "idle" | "saving" | "saved" | "error";
 }
 
 export function TopBar({
@@ -51,6 +52,7 @@ export function TopBar({
   onOpenExport,
   ruComplete,
   uzComplete,
+  syncState = "idle",
 }: TopBarProps) {
   const t = STUDIO_COPY[locale];
 
@@ -155,8 +157,22 @@ export function TopBar({
         })}
       </div>
 
-      {/* Правая группа: язык RU/UZ, Undo/Redo, Экспорт */}
+      {/* Правая группа: статус БД, язык RU/UZ, Undo/Redo, Экспорт */}
       <div className="flex items-center gap-2 shrink-0">
+        {syncState !== "idle" && (
+          <span
+            data-testid="sync-status"
+            className={`hidden lg:inline-block font-mono text-[10px] px-2 py-0.5 rounded-[3px] border ${
+              syncState === "error"
+                ? "text-[var(--studio-danger)] border-[#dc4c4655] bg-[#dc4c4618]"
+                : syncState === "saving"
+                  ? "text-[var(--studio-warn)] border-[#d98a2b44] bg-[#d98a2b14]"
+                  : "text-[var(--studio-ok)] border-[#3b9b6d44] bg-[#3b9b6d14]"
+            }`}
+          >
+            {t.syncStatus[syncState]}
+          </span>
+        )}
         <div
           className="flex items-center bg-[var(--studio-bg)] border border-[var(--studio-border)] rounded-[4px] p-0.5"
           role="group"

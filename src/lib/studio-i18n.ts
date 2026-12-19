@@ -118,6 +118,32 @@ export const STUDIO_COPY: Record<
     mediaPreview: {
       title: string;
       subtitle: string;
+      uploadedHeading: string;
+      builtinHeading: string;
+      copyUrl: string;
+      copied: string;
+      deleteFile: string;
+      emptyUploaded: string;
+      loading: string;
+      loadError: string;
+    };
+    uploader: {
+      dropTitle: string;
+      dropHint: string;
+      uploading: string;
+      uploadedTab: string;
+      builtinTab: string;
+      directUrl: string;
+      clear: string;
+      empty: string;
+      loading: string;
+      deleteLabel: string;
+      autoWebpNote: string;
+    };
+    syncStatus: {
+      saving: string;
+      saved: string;
+      error: string;
     };
     exportPreview: {
       title: string;
@@ -270,7 +296,33 @@ export const STUDIO_COPY: Record<
     mediaPreview: {
       title: "Медиабиблиотека",
       subtitle:
-        "Встроенная графика шаблонов проекта. Загрузка реальных фото с авто-ресайзом ≤1600px и сжатием в .webp через sharp подключается на Шаге 3.",
+        "Загрузка реальных фотографий с автоматическим ресайзом до 1600px и сжатием в .webp через sharp.",
+      uploadedHeading: "Загруженные файлы (.webp)",
+      builtinHeading: "Встроенная графика шаблонов",
+      copyUrl: "Копировать URL",
+      copied: "Скопировано",
+      deleteFile: "Удалить",
+      emptyUploaded: "Загруженных фото пока нет. Перетащите файл в область выше.",
+      loading: "Загрузка списка файлов...",
+      loadError: "Не удалось загрузить медиабиблиотеку.",
+    },
+    uploader: {
+      dropTitle: "Перетащите фото или выберите файл",
+      dropHint: "PNG, JPG, WebP, GIF, AVIF до 10 МБ",
+      uploading: "Сжатие в WebP...",
+      uploadedTab: "Загруженные",
+      builtinTab: "Встроенные",
+      directUrl: "Прямой URL",
+      clear: "Убрать",
+      empty: "Загруженных фото пока нет.",
+      loading: "Загрузка...",
+      deleteLabel: "Удалить фото",
+      autoWebpNote: "Авто-ресайз до 1600px и сжатие в .webp",
+    },
+    syncStatus: {
+      saving: "Сохранение...",
+      saved: "Сохранено",
+      error: "Ошибка БД",
     },
     exportPreview: {
       title: "Подготовка к экспорту ZIP",
@@ -423,7 +475,33 @@ export const STUDIO_COPY: Record<
     mediaPreview: {
       title: "Media kutubxona",
       subtitle:
-        "Loyiha shablonlarining ichki grafikasi. Real rasmlarni yuklash va sharp orqali ≤1600px .webp siqish 3-bosqichda ulanadi.",
+        "Real rasmlarni yuklash, avtomatik 1600px o'lchamga keltirish va sharp orqali .webp siqish.",
+      uploadedHeading: "Yuklangan fayllar (.webp)",
+      builtinHeading: "Shablonlarning ichki grafikasi",
+      copyUrl: "URL nusxalash",
+      copied: "Nusxalandi",
+      deleteFile: "O'chirish",
+      emptyUploaded: "Yuklangan rasmlar hali yo'q. Faylni yuqoridagi maydonga tashlang.",
+      loading: "Fayllar ro'yxati yuklanmoqda...",
+      loadError: "Media kutubxonani yuklab bo'lmadi.",
+    },
+    uploader: {
+      dropTitle: "Rasmni sudrang yoki faylni tanlang",
+      dropHint: "PNG, JPG, WebP, GIF, AVIF (10 MB gacha)",
+      uploading: "WebP ga siqilmoqda...",
+      uploadedTab: "Yuklangan",
+      builtinTab: "Ichki",
+      directUrl: "To'g'ridan-to'g'ri URL",
+      clear: "Olib tashlash",
+      empty: "Yuklangan rasmlar hali yo'q.",
+      loading: "Yuklanmoqda...",
+      deleteLabel: "Rasmni o'chirish",
+      autoWebpNote: "Avtomatik 1600px va .webp siqish",
+    },
+    syncStatus: {
+      saving: "Saqlanmoqda...",
+      saved: "Saqlandi",
+      error: "DB xatosi",
     },
     exportPreview: {
       title: "ZIP eksportga tayyorgarlik",

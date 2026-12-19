@@ -21,6 +21,7 @@ import type {
   SiteProject,
   SpacingHighlight,
   StudioSection,
+  TemplateBundle,
   TemplateId,
 } from "@/types/sitecraft";
 import { TopBar } from "@/components/studio/TopBar";
@@ -29,6 +30,7 @@ import { LeftPanel } from "@/components/studio/LeftPanel";
 import { CanvasViewport } from "@/components/studio/CanvasViewport";
 import { RightInspector } from "@/components/studio/RightInspector";
 import { SectionOverview } from "@/components/studio/SectionOverview";
+import { MediaLibraryView } from "@/components/studio/MediaLibraryView";
 
 interface HistoryState {
   past: SiteProject[];
@@ -62,12 +64,65 @@ export function StudioShell() {
   );
   const [flashedBlockId, setFlashedBlockId] = useState<string | null>(null);
   const [spacingHighlight, setSpacingHighlight] = useState<SpacingHighlight>(null);
+  const [syncState, setSyncState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const hydratedRef = useRef(false);
+  const skipNextSaveRef = useRef(false);
   const flashTimerRef = useRef<number | null>(null);
 
   const project = history.present;
   const activePage = project.pages.find((p) => p.id === activePageId) ?? project.pages[0];
   const selectedBlock =
     activePage.blocks.find((b) => b.id === selectedBlockId) ?? null;
+
+  // Загрузка сохранённого проекта из SQLite при открытии студии
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/project", { cache: "no-store" });
+        if (!res.ok) return;
+        const bundle = (await res.json()) as TemplateBundle;
+        if (cancelled || !bundle?.project?.pages?.length) return;
+        skipNextSaveRef.current = true;
+        setHistory({ past: [], present: bundle.project, future: [] });
+        setCategories(bundle.categories);
+        setItems(bundle.items);
+        setActivePageId(bundle.project.pages[0].id);
+        setSelectedBlockId(bundle.project.pages[0].blocks[0]?.id ?? null);
+        setSyncState("saved");
+      } catch {
+        if (!cancelled) setSyncState("error");
+      } finally {
+        if (!cancelled) hydratedRef.current = true;
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Debounced авто-сохранение изменений проекта в SQLite
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    if (skipNextSaveRef.current) {
+      skipNextSaveRef.current = false;
+      return;
+    }
+    const timer = window.setTimeout(async () => {
+      setSyncState("saving");
+      try {
+        const res = await fetch("/api/project", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ project }),
+        });
+        setSyncState(res.ok ? "saved" : "error");
+      } catch {
+        setSyncState("error");
+      }
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [project]);
 
   const triggerFlash = useCallback((blockId: string | null) => {
     if (!blockId) return;
@@ -139,7 +194,29 @@ export function StudioShell() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleUndo, handleRedo]);
 
-  const handleTemplateChange = (templateId: TemplateId) => {
+  const handleTemplateChange = async (templateId: TemplateId) => {
+    setSyncState("saving");
+    try {
+      const res = await fetch("/api/project", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "switch-template", templateId }),
+      });
+      if (res.ok) {
+        const bundle = (await res.json()) as TemplateBundle;
+        skipNextSaveRef.current = true;
+        setHistory({ past: [], present: bundle.project, future: [] });
+        setCategories(bundle.categories);
+        setItems(bundle.items);
+        setActivePageId(bundle.project.pages[0].id);
+        setSelectedBlockId(bundle.project.pages[0].blocks[0]?.id ?? null);
+        setActiveSection("editor");
+        setSyncState("saved");
+        return;
+      }
+    } catch {
+      setSyncState("error");
+    }
     const bundle = createInitialTemplateData(templateId);
     setHistory({ past: [], present: bundle.project, future: [] });
     setCategories(bundle.categories);
@@ -377,6 +454,7 @@ export function StudioShell() {
         onOpenExport={() => setActiveSection("export")}
         ruComplete={ruComplete}
         uzComplete={uzComplete}
+        syncState={syncState}
       />
 
       <div className="flex-1 min-h-0 flex overflow-hidden">
@@ -444,6 +522,8 @@ export function StudioShell() {
               onSpacingHighlightChange={setSpacingHighlight}
             />
           </>
+        ) : activeSection === "media" ? (
+          <MediaLibraryView locale={locale} />
         ) : (
           <SectionOverview
             section={activeSection}

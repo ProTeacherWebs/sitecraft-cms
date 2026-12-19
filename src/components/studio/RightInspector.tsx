@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { BUILTIN_IMAGES, countDesignOverrides, resolveBlockDesign } from "@/lib/templates";
+import { countDesignOverrides, resolveBlockDesign } from "@/lib/templates";
 import {
   RADIUS_PRESETS,
   SPACING_PRESETS,
@@ -9,6 +9,7 @@ import {
   getSurfaceThemePatch,
 } from "@/lib/style-generator";
 import { FIELD_LABELS, STUDIO_COPY } from "@/lib/studio-i18n";
+import { ImageUploader } from "@/components/studio/ImageUploader";
 import type {
   BlockDesignBase,
   BlockInstance,
@@ -443,48 +444,14 @@ export function RightInspector({
               })}
 
               {(block.type === "hero" || block.type === "split") && (
-                <div className="pt-2 border-t border-[var(--studio-border)] space-y-2">
-                  <label
-                    htmlFor={`media-${block.id}`}
-                    className="block text-[11px] font-bold text-[var(--studio-ink-muted)]"
-                  >
-                    {t.inspector.mediaUrl}
-                  </label>
-                  <input
-                    id={`media-${block.id}`}
-                    type="text"
+                <div className="pt-2 border-t border-[var(--studio-border)]">
+                  <ImageUploader
+                    locale={locale}
                     value={block.media?.image ?? ""}
-                    onChange={(e) => onMediaChange(e.target.value)}
-                    placeholder="/builtin/..."
-                    className="w-full h-8 rounded-[4px] bg-[var(--studio-bg)] border border-[var(--studio-border-strong)] px-2.5 text-[11px] font-mono text-[var(--studio-ink)]"
+                    onChange={onMediaChange}
+                    label={t.inspector.mediaUrl}
+                    testIdPrefix="hero-media"
                   />
-                  <div className="text-[11px] text-[var(--studio-ink-dim)]">
-                    {t.inspector.mediaBuiltin}
-                  </div>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {BUILTIN_IMAGES.map((img) => {
-                      const active = block.media?.image === img.url;
-                      return (
-                        <button
-                          key={img.url}
-                          type="button"
-                          onClick={() => onMediaChange(img.url)}
-                          title={img.label[locale]}
-                          className={`rounded-[4px] overflow-hidden border aspect-[3/2] ${
-                            active
-                              ? "border-[var(--studio-accent)]"
-                              : "border-[var(--studio-border)]"
-                          }`}
-                        >
-                          <img
-                            src={img.url}
-                            alt={img.label[locale]}
-                            className="w-full h-full object-cover"
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
                 </div>
               )}
             </div>
@@ -979,44 +946,13 @@ export function RightInspector({
               )}
 
               <div className="space-y-2 pt-1 border-t border-[var(--studio-border)]">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-[var(--studio-ink-muted)]">
-                    {t.inspector.backgroundImage}
-                  </span>
-                  {d.backgroundImage && (
-                    <button
-                      type="button"
-                      onClick={() => onDesignChange("backgroundImage", "")}
-                      className="text-[10px] font-bold text-[var(--studio-danger)] hover:underline"
-                    >
-                      {t.inspector.clearImage}
-                    </button>
-                  )}
-                </div>
-                <input
-                  type="text"
+                <ImageUploader
+                  locale={locale}
                   value={d.backgroundImage}
-                  placeholder="/builtin/..."
-                  onChange={(e) => onDesignChange("backgroundImage", e.target.value)}
-                  className="w-full h-7 rounded-[4px] bg-[var(--studio-surface)] border border-[var(--studio-border-strong)] px-2 text-[11px] font-mono text-[var(--studio-ink)]"
+                  onChange={(url) => onDesignChange("backgroundImage", url)}
+                  label={t.inspector.backgroundImage}
+                  testIdPrefix="bg-media"
                 />
-                <div className="grid grid-cols-6 gap-1">
-                  {BUILTIN_IMAGES.map((img) => (
-                    <button
-                      key={img.url}
-                      type="button"
-                      title={img.label[locale]}
-                      onClick={() => onDesignChange("backgroundImage", img.url)}
-                      className={`rounded-[3px] overflow-hidden border aspect-[4/3] ${
-                        d.backgroundImage === img.url
-                          ? "border-[var(--studio-accent)]"
-                          : "border-[var(--studio-border)]"
-                      }`}
-                    >
-                      <img src={img.url} alt="" className="w-full h-full object-cover" />
-                    </button>
-                  ))}
-                </div>
                 {d.backgroundImage && (
                   <ScrubberField
                     label={t.inspector.backgroundOverlay}

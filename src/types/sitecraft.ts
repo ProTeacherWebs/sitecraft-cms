@@ -191,3 +191,12 @@ export interface TemplateBundle {
   categories: CmsCategory[];
   items: CmsItem[];
 }
+
+export interface MediaAsset {
+  filename: string;
+  url: string;
+  sizeBytes: number;
+  width?: number;
+  height?: number;
+  createdAt: string;
+}
